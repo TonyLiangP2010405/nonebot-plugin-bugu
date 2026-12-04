@@ -16,12 +16,13 @@ from nonebot.params import CommandArg
 from nonebot.permission import SUPERUSER
 
 from .api import BuguError
-from .features.common import Reply, ReplyEnv, command_start
+from .features.common import Reply, ReplyEnv, command_start, render_card
 from .features.flowers import reply as flower_feature
 from .features.neighbors import reply as neighbor_feature
 from .features.recipes import reply as recipe_feature
 from .features.starsea import reply as starsea_feature
 from .fonts import FontError, FontSet
+from .help_card import render_help_card
 from .runtime import get_client, get_config, get_fonts
 
 PRIORITY = 12
@@ -148,7 +149,15 @@ async def _run(
 
 
 async def _help_reply(text: str, env: ReplyEnv) -> Reply:
-    return help_text()
+    png = None
+    if env.can_render:
+        png = await render_card(
+            render_help_card,
+            command_start(),
+            fonts=env.fonts,
+            label="帮助卡片",
+        )
+    return png if png is not None else help_text()
 
 
 @bugu.handle()
