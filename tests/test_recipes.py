@@ -245,3 +245,60 @@ def test_render_miracle_card(recipe_book) -> None:
 
     recipe = recipe_book.by_number(114)
     assert render_recipe_card(recipe_book, recipe, {}, fonts=_fonts()).startswith(PNG_MAGIC)
+
+
+def test_catalog_text(recipe_book) -> None:
+    text = recipe_reply.catalog_text(recipe_book, page=1, per_page=4)
+    assert "菜谱列表" in text
+    assert "第 1/3 页" in text
+    assert "#001" in text
+
+
+def test_catalog_text_page_two(recipe_book) -> None:
+    first = recipe_reply.catalog_text(recipe_book, page=1, per_page=4)
+    second = recipe_reply.catalog_text(recipe_book, page=2, per_page=4)
+    assert first != second
+    assert "第 2/3 页" in second
+
+
+def test_catalog_text_filtered(recipe_book) -> None:
+    text = recipe_reply.catalog_text(recipe_book, "煮锅")
+    assert "菜谱列表 · 煮锅" in text
+
+
+def test_catalog_text_empty(recipe_book) -> None:
+    text = recipe_reply.catalog_text(recipe_book, "不存在的筛选")
+    assert "没找到" in text
+
+
+def test_suggest_recipes(recipe_book) -> None:
+    assert recipe_reply.suggest_recipes(recipe_book, "炒鲜疏")
+
+
+async def test_reply_catalog_image(fake_client, recipe_book) -> None:
+    import io
+
+    from PIL import Image
+
+    from nonebot_plugin_bugu.config import Config as Cfg
+    from nonebot_plugin_bugu.features.common import ReplyEnv
+    from nonebot_plugin_bugu.fonts import FontError, resolve_fonts
+
+    try:
+        fonts = resolve_fonts()
+    except FontError as exc:
+        pytest.skip(f"没有可用的中文字体：{exc}")
+
+    buffer = io.BytesIO()
+    Image.new("RGBA", (188, 188), (200, 160, 80, 255)).save(buffer, format="PNG")
+    fake_client.images = {r.dish: buffer.getvalue() for r in recipe_book.recipes if r.dish}
+
+    env = ReplyEnv(client=fake_client, config=Cfg(), fonts=fonts)
+    reply = await recipe_reply.reply_recipes("列表 简单", env)
+    assert isinstance(reply, bytes)
+    assert reply.startswith(PNG_MAGIC)
+
+
+async def test_reply_random_with_filter(fake_client) -> None:
+    reply = await recipe_reply.reply_recipes("随机 简单", make_env(fake_client))
+    assert "【" in reply

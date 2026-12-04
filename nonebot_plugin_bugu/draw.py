@@ -353,6 +353,16 @@ def encode(image: Image.Image) -> bytes:
     return buffer.getvalue()
 
 
+def flatten(content: Image.Image, width: int) -> bytes:
+    """把透明内容层贴到渐变底上并编码（目录类卡片没有额外页脚时用）。"""
+    bbox = content.getbbox()
+    height = bbox[3] if bbox else 1
+    height = max(1, min(height, content.height))
+    canvas = background(width, height)
+    canvas.alpha_composite(content.crop((0, 0, width, height)))
+    return encode(canvas)
+
+
 def finish(
     content: Image.Image,
     width: int,

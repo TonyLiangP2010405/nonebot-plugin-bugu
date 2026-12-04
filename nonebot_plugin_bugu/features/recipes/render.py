@@ -6,7 +6,8 @@
 
 from __future__ import annotations
 
-from typing import Dict, List, Optional, Tuple
+import math
+from typing import Dict, List, Optional, Sequence, Tuple
 
 from ...draw import (
     BG_BOTTOM,
@@ -23,12 +24,14 @@ from ...draw import (
     draw_paragraph,
     finish,
     fit_text,
+    flatten,
     icon_disc,
     open_image,
     require_pillow,
     resize,
     resolve_fontset,
     text_width,
+    wrap_text,
 )
 from ...fonts import FontSet
 from ...values import grade_text
@@ -353,3 +356,129 @@ def render_recipe_card(
 
     right = f"#{recipe.number_text}" + (f" · {recipe.type}" if recipe.type else "")
     return finish(content, width, fonts=font_set, pad=pad, right_text=right)
+
+
+# ------------------------------------------------------------------ 目录卡片
+
+
+def render_recipe_catalog(
+    book: RecipeBook,
+    recipes: Sequence[Recipe],
+    images: Dict[str, Optional[bytes]],
+    *,
+    page: int = 1,
+    total_pages: int = 1,
+    total_items: Optional[int] = None,
+    spec: str = "",
+    fonts: Optional[FontSet] = None,
+    width: int = 1200,
+    columns: int = 5,
+) -> bytes:
+    """菜谱目录：一页若干道菜，带菜图、编号、名称和类型。
+
+    不知道菜名的人可以一页页翻，也可以按类型 / 厨具 / 关键词过滤后再翻。
+    """
+    require_pillow()
+    font_set = resolve_fontset(fonts)
+
+    from PIL import Image, ImageDraw
+
+    pad = 40
+    gap = 16
+    cell_w = (width - pad * 2 - gap * (columns - 1)) // columns
+    art = cell_w - 12
+    cell_h = art + 92
+    rows = max(1, math.ceil(max(1, len(recipes)) / columns))
+
+    estimate = pad + 76 + rows * (cell_h + 16) + 90
+    content = Image.new("RGBA", (width, estimate), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(content)
+
+    title_font = font_set.get(36, True)
+    title = "菜谱目录" + (f" · {spec}" if spec else "")
+    bold_text(draw, (pad, pad), fit_text(draw, title, title_font, width - pad * 2 - 260), title_font, font_set)
+    page_text = f"共 {total_items if total_items is not None else len(recipes)} 道 · 第 {page}/{total_pages} 页"
+    draw.text((width - pad, pad + 14), page_text, font=font_set.get(17), fill=DIM, anchor="rt")
+
+    top = pad + 66
+    for index, recipe in enumerate(recipes):
+        row, col = divmod(index, columns)
+        x = pad + col * (cell_w + gap)
+        y = top + row * (cell_h + 16)
+        _draw_catalog_cell(content, draw, recipe, images, x, y, cell_w, art, font_set)
+
+    footer_y = top + rows * (cell_h + 16) + 10
+    draw.line([(pad, footer_y), (width - pad, footer_y)], fill=LINE, width=1)
+    footer_hint = (
+        f"下一页：/菜谱 列表 {spec + ' ' if spec else ''}{page + 1}"
+        if page < total_pages
+        else "已到最后一页"
+    )
+    draw.text((pad, footer_y + 14), "数据来源：布谷工具箱 · bugu.nsun200512.cc", font=font_set.get(15), fill=FAINT)
+    draw.text((width - pad, footer_y + 14), footer_hint, font=font_set.get(15), fill=FAINT, anchor="rt")
+    return flatten(content, width)
+
+
+def _draw_catalog_cell(
+    canvas,
+    draw: Draw,
+    recipe: Recipe,
+    images: Dict[str, Optional[bytes]],
+    x: int,
+    y: int,
+    cell_w: int,
+    art: int,
+    fonts: FontSet,
+) -> None:
+    quality = hex_to_rgb(recipe.panel_color, (156, 194, 194))
+    draw.rounded_rectangle(
+        [x, y, x + cell_w, y + art],
+        14,
+        fill=mix(quality, BG_BOTTOM, 0.80),
+        outline=quality,
+        width=2,
+    )
+    dish = open_image(images.get(recipe.dish) if recipe.dish else None, "菜品图")
+    if dish is not None:
+        box = art - 26
+        scale = min(box / dish.width, box / dish.height)
+        dish = resize(dish, (max(1, round(dish.width * scale)), max(1, round(dish.height * scale))))
+        canvas.alpha_composite(dish, (x + (cell_w - dish.width) // 2, y + (art - dish.height) // 2))
+    else:
+        draw.text(
+            (x + cell_w / 2, y + art / 2),
+            "？？？" if recipe.incomplete else "菜",
+            font=fonts.get(30, True),
+            fill=DIM,
+            anchor="mm",
+        )
+
+    # 编号 + 品质角标
+    draw.rounded_rectangle([x + 8, y + 8, x + 62, y + 34], 13, fill=(18, 24, 50))
+    draw.text((x + 35, y + 21), f"#{recipe.number_text}", font=fonts.get(14), fill=CREAM, anchor="mm")
+    if recipe.quality:
+        color = hex_to_rgb(recipe.panel_color, (156, 194, 194))
+        draw.ellipse([x + cell_w - 34, y + 8, x + cell_w - 8, y + 34], fill=color)
+        draw.text(
+            (x + cell_w - 21, y + 21), recipe.quality, font=fonts.get(15, True), fill=(33, 32, 26), anchor="mm"
+        )
+
+    # 名称
+    name_font = fonts.get(18, True)
+    lines = wrap_text(draw, recipe.display_name, name_font, cell_w - 8, max_lines=2)
+    for i, line in enumerate(lines):
+        draw.text(
+            (x + cell_w / 2, y + art + 12 + i * 24), line, font=name_font, fill=CREAM, anchor="mt"
+        )
+
+    # 类型 / 厨具
+    meta = [recipe.type or "未分类"]
+    if recipe.kitchen is not None and recipe.kitchen.specified:
+        meta.append(recipe.kitchen.name)
+    draw.text(
+        (x + cell_w / 2, y + art + 14 + len(lines) * 24),
+        fit_text(draw, " · ".join(meta), fonts.get(14), cell_w - 8),
+        font=fonts.get(14),
+        fill=DIM,
+        anchor="mt",
+    )

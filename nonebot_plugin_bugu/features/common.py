@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+import math
 from dataclasses import dataclass
-from typing import Callable, Optional, Union
+from typing import Callable, List, Optional, Sequence, Tuple, Union
 
 import nonebot
 from nonebot.log import logger
@@ -67,3 +68,34 @@ async def render_card(
     except Exception:
         logger.opt(exception=True).error(f"{label}渲染异常")
         return None
+
+
+# ------------------------------------------------------------------ 分页
+
+
+def paginate(
+    items: Sequence,
+    page: int,
+    per_page: int = 15,
+) -> Tuple[List, int, int]:
+    """按页切片，返回 ``(当前页内容, 实际页码, 总页数)``。"""
+    total_pages = max(1, math.ceil(len(items) / max(1, per_page)))
+    page = min(max(1, int(page or 1)), total_pages)
+    start = (page - 1) * per_page
+    return list(items[start : start + per_page]), page, total_pages
+
+
+def split_page(tokens: Sequence[str]) -> Tuple[List[str], int]:
+    """最后一个纯数字 token 当作页码：``["简单", "2"]`` → ``(["简单"], 2)``。"""
+    items = [token for token in tokens if token]
+    if items and items[-1].isdigit():
+        return items[:-1], int(items[-1])
+    return items, 1
+
+
+def page_footer(current: int, total: int, command: str, spec: str = "") -> str:
+    """分页页脚：告诉用户怎么翻页 / 看详情。"""
+    suffix = f" {spec}" if spec else ""
+    if current < total:
+        return usage(f"{command}{suffix} {current + 1} 看下一页")
+    return usage(f"{command}{suffix} 1 回到第一页")

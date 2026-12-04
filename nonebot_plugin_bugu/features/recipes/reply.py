@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import random
+from difflib import get_close_matches
 from typing import Dict, List, Sequence, Set, Tuple
 
 from ...values import grade_text
-from ..common import Reply, ReplyEnv, render_card, usage
+from ..common import Reply, ReplyEnv, page_footer, paginate, render_card, split_page, usage
 from .data import Recipe, RecipeBook
-from .render import render_recipe_card
+from .render import render_recipe_card, render_recipe_catalog
 from .search import (
     FILTER_LABELS,
     RecipeHit,
@@ -32,10 +33,11 @@ def stats_text(book: RecipeBook) -> str:
         lines.append("按厨具：" + "、".join(f"{o.value} {o.count}" for o in kitchen_options))
     lines.append("")
     lines.append(usage(
+        "菜谱 列表 [类型 / 厨具 / 关键词] [页码] —— 翻目录，不知道菜名也能挑",
         "菜谱 <菜名 / 编号> —— 查看菜谱卡片",
         "菜谱查 <食材 / 菜名 / 类型 / 厨具> —— 搜索与筛选",
-        "菜谱 随机 —— 随机看一道",
-        "例：菜谱 炒鲜蔬 / 菜谱 12 / 菜谱查 苹果 / 菜谱查 煮锅 苹果",
+        "菜谱 随机 [条件] —— 随机看一道",
+        "例：菜谱 列表 简单 / 菜谱 炒鲜蔬 / 菜谱查 煮锅 苹果",
     ))
     return "\n".join(lines)
 
@@ -131,6 +133,78 @@ def list_text(
     return "\n".join(lines)
 
 
+CATALOG_WORDS = ("列表", "目录", "浏览", "全部")
+RANDOM_WORDS = ("随机", "随便", "来一个", "random")
+
+
+def suggest_recipes(book: RecipeBook, text: str, limit: int = 5) -> List[str]:
+    """没找到时给几个相近的菜名。"""
+    names = [recipe.display_name for recipe in book.recipes]
+    return get_close_matches(text, names, n=limit, cutoff=0.4)
+
+
+def catalog_text(book: RecipeBook, spec: str = "", page: int = 1, per_page: int = 15) -> str:
+    """分页目录：不知道菜名也能一页页翻，或按类型 / 厨具 / 关键词过滤。"""
+    spec = (spec or "").strip()
+    if spec:
+        hits, _ = search(book, spec)
+        pool = [hit.recipe for hit in hits]
+        title = f"菜谱列表 · {spec}"
+    else:
+        pool = list(book.recipes)
+        title = "菜谱列表"
+
+    if not pool:
+        suggestions = suggest_recipes(book, spec)
+        lines = [f"没找到和「{spec}」有关的菜谱。"]
+        if suggestions:
+            lines.append("是不是在找：" + "、".join(suggestions))
+        lines.append(usage("菜谱 列表 简单 看看有什么"))
+        return "\n".join(lines)
+
+    items, page, total = paginate(pool, page, per_page)
+    lines = [f"{title} · 共 {len(pool)} 道（第 {page}/{total} 页）", ""]
+    for recipe in items:
+        tags = [recipe.type or "未分类"]
+        if recipe.quality:
+            tags.append(recipe.quality)
+        if recipe.kitchen is not None and recipe.kitchen.specified:
+            tags.append(recipe.kitchen.name)
+        lines.append(f"#{recipe.number_text} {recipe.display_name} · " + " · ".join(tags))
+    lines.append("")
+    lines.append(page_footer(page, total, "菜谱 列表", spec))
+    return "\n".join(lines)
+
+
+async def catalog_reply(book: RecipeBook, spec: str, page: int, env: ReplyEnv) -> Reply:
+    """菜谱目录的分页卡片（图片版，失败退回文字）。"""
+    spec = (spec or "").strip()
+    if spec:
+        hits, _ = search(book, spec)
+        pool = [hit.recipe for hit in hits]
+    else:
+        pool = list(book.recipes)
+    if not pool:
+        return catalog_text(book, spec, page)
+    items, page, total = paginate(pool, page, 15)
+    png = None
+    if env.can_render:
+        images = await env.client.get_images([recipe.dish for recipe in items if recipe.dish])
+        png = await render_card(
+            render_recipe_catalog,
+            book,
+            items,
+            images,
+            page=page,
+            total_pages=total,
+            total_items=len(pool),
+            spec=spec,
+            fonts=env.fonts,
+            label="菜谱目录卡片",
+        )
+    return png if png is not None else catalog_text(book, spec, page)
+
+
 def filter_text(book: RecipeBook, key: str, value: str, limit: int = 30) -> str:
     recipes = list_by_filter(book, key, value)
     label = FILTER_LABELS.get(key, key)
@@ -173,8 +247,19 @@ async def reply_recipes(arg: str, env: ReplyEnv) -> Reply:
     arg = (arg or "").strip()
     if not arg:
         return stats_text(book)
-    if arg in {"随机", "随便", "来一个", "random"}:
-        return await _recipe_reply(book, random.choice(book.recipes), env)
+
+    catalog_word = next((word for word in CATALOG_WORDS if arg.startswith(word)), "")
+    if catalog_word:
+        tokens, page = split_page(arg[len(catalog_word) :].split())
+        return await catalog_reply(book, " ".join(tokens), page, env)
+
+    random_word = next((word for word in RANDOM_WORDS if arg.startswith(word)), "")
+    if random_word:
+        spec = arg[len(random_word) :].strip()
+        pool = [hit.recipe for hit in search(book, spec)[0]] if spec else list(book.recipes)
+        if not pool:
+            return f"没找到符合「{spec}」的菜谱，换个条件试试。"
+        return await _recipe_reply(book, random.choice(pool), env)
 
     exact = book.find_exact(arg)
     if exact is not None:
@@ -189,6 +274,13 @@ async def reply_recipes(arg: str, env: ReplyEnv) -> Reply:
     hits, _ = search(book, arg)
     if len(hits) == 1:
         return await _recipe_reply(book, hits[0].recipe, env)
+    if not hits:
+        suggestions = suggest_recipes(book, arg)
+        lines = [f"没找到和「{arg}」有关的菜谱。"]
+        if suggestions:
+            lines.append("是不是在找：" + "、".join(suggestions))
+        lines.append(usage("菜谱 列表 简单 翻翻目录"))
+        return "\n".join(lines)
     return list_text(book, hits, arg, limit=env.config.bugu_search_limit)
 
 
@@ -206,8 +298,13 @@ async def reply_search(arg: str, env: ReplyEnv) -> Reply:
     hits, parsed = search(book, arg)
     if len(hits) == 1:
         return await _recipe_reply(book, hits[0].recipe, env)
-    if not hits and parsed.is_empty:
-        return f"没找到「{arg}」。试试菜名、编号、食材（苹果 / 海鲜），或者类型（简单 / 招牌 / 宴客 / 秘制）。"
+    if not hits:
+        suggestions = suggest_recipes(book, arg)
+        lines = [f"没找到和「{arg}」有关的菜谱。"]
+        if suggestions:
+            lines.append("是不是在找：" + "、".join(suggestions))
+        lines.append("可以按食材查（苹果 / 海鲜），或者按类型翻目录（菜谱 列表 简单）。")
+        return "\n".join(lines)
     return list_text(book, hits, arg, limit=env.config.bugu_search_limit)
 
 

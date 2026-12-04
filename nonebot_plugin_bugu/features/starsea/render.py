@@ -14,6 +14,7 @@ from ...draw import (
     CREAM,
     DIM,
     FAINT,
+    GRADE_UNKNOWN,
     LINE,
     SPECIALTY_BLUE,
     TILE_BG,
@@ -26,6 +27,7 @@ from ...draw import (
     draw_paragraph,
     finish,
     fit_text,
+    flatten,
     grade_color,
     icon_disc,
     number_badge,
@@ -558,3 +560,276 @@ def _draw_fallback_tags(
         draw.text((x, y), "这个点位还没有填写采集物。", font=font_set.get(16), fill=DIM)
         cursor += 30
     return cursor
+
+
+# ------------------------------------------------------------------ 图鉴 / 点位清单
+
+
+def render_species_catalog(
+    data: StarSeaData,
+    species_list: Sequence[Species],
+    icon_bytes: Dict[int, Optional[bytes]],
+    *,
+    page: int = 1,
+    total_pages: int = 1,
+    total_items: Optional[int] = None,
+    spec: str = "",
+    fonts: Optional[FontSet] = None,
+    width: int = 1200,
+    columns: int = 8,
+) -> bytes:
+    """星海图鉴：一页若干物种，按品质配色，标出大类、特产与采集点数量。"""
+    require_pillow()
+    font_set = resolve_fontset(fonts)
+
+    from PIL import Image, ImageDraw
+
+    pad = 40
+    gap = 10
+    cell_w = (width - pad * 2 - gap * (columns - 1)) // columns
+    icon_r = 40
+    cell_h = 170
+    rows = max(1, math.ceil(max(1, len(species_list)) / columns))
+
+    estimate = pad + 76 + rows * (cell_h + 10) + 90
+    content = Image.new("RGBA", (width, estimate), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(content)
+
+    title_font = font_set.get(36, True)
+    title = "星海图鉴" + (f" · {spec}" if spec else "")
+    bold_text(draw, (pad, pad), fit_text(draw, title, title_font, width - pad * 2 - 280), title_font, font_set)
+    draw.text(
+        (width - pad, pad + 14),
+        f"共 {total_items if total_items is not None else len(species_list)} 种 · 第 {page}/{total_pages} 页",
+        font=font_set.get(17),
+        fill=DIM,
+        anchor="rt",
+    )
+
+    top = pad + 66
+    for index, species in enumerate(species_list):
+        row, col = divmod(index, columns)
+        cx = pad + col * (cell_w + gap) + cell_w // 2
+        cy = top + row * (cell_h + 10) + icon_r + 6
+        _draw_catalog_tile(
+            content, draw, data, species, icon_bytes.get(species.id), cx, cy, icon_r, cell_w, font_set
+        )
+
+    footer_y = top + rows * (cell_h + 10) + 8
+    draw.line([(pad, footer_y), (width - pad, footer_y)], fill=LINE, width=1)
+    footer_hint = (
+        f"下一页：/星海 列表 {spec + ' ' if spec else ''}{page + 1}"
+        if page < total_pages
+        else "已到最后一页"
+    )
+    draw.text((pad, footer_y + 14), "数据来源：布谷工具箱 · bugu.nsun200512.cc", font=font_set.get(15), fill=FAINT)
+    draw.text((width - pad, footer_y + 14), footer_hint, font=font_set.get(15), fill=FAINT, anchor="rt")
+    return flatten(content, width)
+
+
+def _draw_catalog_tile(
+    canvas,
+    draw: Draw,
+    data: StarSeaData,
+    species: Species,
+    icon_bytes: Optional[bytes],
+    cx: float,
+    cy: float,
+    radius: int,
+    cell_w: int,
+    fonts: FontSet,
+) -> None:
+    color = grade_color(species.grade)
+    icon = open_image(icon_bytes, species.label or "物种")
+    icon_disc(
+        canvas,
+        draw,
+        icon,
+        cx,
+        cy,
+        radius,
+        ring=color,
+        fill=TILE_BG,
+        placeholder=species.grade or "?",
+        font=fonts.get(24, True),
+        placeholder_fill=color,
+    )
+    if species.grade:
+        bx, by = cx + radius * 0.66, cy + radius * 0.62
+        draw.ellipse([bx - 11, by - 11, bx + 11, by + 11], fill=color, outline=BG_BOTTOM, width=2)
+        draw.text((bx, by), species.grade, font=fonts.get(13, True), fill=TYPE_CHIP_INK, anchor="mm")
+    if species.islet_specialty:
+        sx, sy = cx - radius * 0.68, cy - radius * 0.52
+        draw.ellipse([sx - 10, sy - 10, sx + 10, sy + 10], fill=SPECIALTY_BLUE, outline=BG_BOTTOM, width=2)
+        star(draw, sx, sy, 6, (255, 255, 255))
+
+    name_font = fonts.get(14)
+    lines = wrap_text(draw, species.label, name_font, cell_w - 6, max_lines=2)
+    for i, line in enumerate(lines):
+        draw.text(
+            (cx, cy + radius + 8 + i * 18), line, font=name_font, fill=CREAM, anchor="mt"
+        )
+    places = len(data.points_with_species(species.id))
+    meta = f"{species.kind_name} · {places} 处"
+    draw.text(
+        (cx, cy + radius + 10 + len(lines) * 18),
+        fit_text(draw, meta, fonts.get(12), cell_w - 4),
+        font=fonts.get(12),
+        fill=DIM,
+        anchor="mt",
+    )
+
+
+def render_points_card(
+    data: StarSeaData,
+    sea_map: SeaMap,
+    *,
+    fonts: Optional[FontSet] = None,
+    width: int = 1000,
+) -> bytes:
+    """一个区域的点位清单：编号、名字、类型、物种数和主要大类。"""
+    require_pillow()
+    font_set = resolve_fontset(fonts)
+
+    from PIL import Image, ImageDraw
+
+    pad = 36
+    points = sea_map.ordered_points()
+    row_h = 62
+    estimate = pad + 84 + max(1, len(points)) * row_h + 80
+    content = Image.new("RGBA", (width, estimate), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(content)
+
+    title_font = font_set.get(36, True)
+    bold_text(draw, (pad, pad), fit_text(draw, sea_map.display_name, title_font, width - pad * 2 - 200), title_font, font_set)
+    draw.text(
+        (width - pad, pad + 12),
+        f"{len(points)} 个点位 · {sea_map.code}",
+        font=font_set.get(17),
+        fill=DIM,
+        anchor="rt",
+    )
+
+    cursor = pad + 74
+    name_font = font_set.get(20, True)
+    meta_font = font_set.get(14)
+    for index, point in enumerate(points, start=1):
+        if index % 2 == 1:
+            draw.rounded_rectangle(
+                [pad - 8, cursor - 6, width - pad + 8, cursor + row_h - 14],
+                10,
+                fill=(22, 30, 62),
+            )
+        number_badge(draw, pad + 14, cursor + 18, index, font_set.get(14, True), special=point.special, radius=14)
+        bold_text(draw, (pad + 40, cursor + 2), fit_text(draw, point.name, name_font, width - pad * 2 - 320), name_font, font_set)
+
+        species = data.species_of(point)
+        if species:
+            kinds: List[str] = []
+            for sp in species:
+                if sp.kind_name not in kinds:
+                    kinds.append(sp.kind_name)
+            meta = f"{'/'.join(kinds[:3])} · {len(species)} 种"
+        else:
+            meta = point.type_name or "特殊点位"
+        draw.text((pad + 40, cursor + 28), fit_text(draw, meta, meta_font, width - pad * 2 - 240), font=meta_font, fill=DIM)
+
+        if point.type_name:
+            label_w = int(text_width(draw, point.type_name, meta_font)) + 22
+            draw.rounded_rectangle(
+                [width - pad - label_w, cursor + 4, width - pad, cursor + 30],
+                13,
+                fill=(44, 58, 96),
+            )
+            draw.text(
+                (width - pad - label_w / 2, cursor + 17),
+                point.type_name,
+                font=meta_font,
+                fill=CREAM,
+                anchor="mm",
+            )
+        cursor += row_h
+
+    footer_y = cursor + 6
+    draw.line([(pad, footer_y), (width - pad, footer_y)], fill=LINE, width=1)
+    draw.text((pad, footer_y + 14), "数据来源：布谷工具箱 · bugu.nsun200512.cc", font=font_set.get(15), fill=FAINT)
+    draw.text(
+        (width - pad, footer_y + 14),
+        f"点位详情：/星海点位 {(next((pt for pt in points if pt.species_ids), points[0]).name if points else '')}",
+
+        font=font_set.get(15),
+        fill=FAINT,
+        anchor="rt",
+    )
+    return flatten(content, width)
+
+
+def render_kind_index(
+    data: StarSeaData,
+    counts: Dict[str, int],
+    icon_bytes: Dict[int, Optional[bytes]],
+    *,
+    fonts: Optional[FontSet] = None,
+    width: int = 1000,
+) -> bytes:
+    """图鉴索引：列出所有大类、数量，以及每个大类的几个代表物种。"""
+    require_pillow()
+    font_set = resolve_fontset(fonts)
+
+    from PIL import Image, ImageDraw
+
+    pad = 36
+    row_h = 86
+    kinds = list(counts.items())
+    estimate = pad + 96 + max(1, len(kinds)) * row_h + 80
+    content = Image.new("RGBA", (width, estimate), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(content)
+
+    title_font = font_set.get(38, True)
+    bold_text(draw, (pad, pad), "星海图鉴", title_font, font_set)
+    draw.text(
+        (pad, pad + 56),
+        f"{len(kinds)} 个大类 · {sum(counts.values())} 种，发送「星海 列表 <大类>」翻具体物种",
+        font=font_set.get(16),
+        fill=DIM,
+    )
+
+    top = pad + 104
+    name_font = font_set.get(22, True)
+    count_font = font_set.get(15)
+    for index, (kind_name, count) in enumerate(kinds):
+        y = top + index * row_h
+        if index % 2 == 0:
+            draw.rounded_rectangle([pad - 8, y - 6, width - pad + 8, y + row_h - 14], 12, fill=(22, 30, 62))
+        bold_text(draw, (pad + 8, y + 8), kind_name, name_font, font_set)
+        draw.text(
+            (pad + 8 + text_width(draw, kind_name, name_font) + 12, y + 16),
+            f"{count} 种",
+            font=count_font,
+            fill=FAINT,
+        )
+
+        samples = [sp for sp in data.species.values() if (sp.kind_name or sp.kind) == kind_name]
+        samples.sort(key=lambda sp: (grade_color(sp.grade) == GRADE_UNKNOWN, sp.sort))
+        samples = samples[:4]
+        for i, species in enumerate(samples):
+            cx = width - pad - 34 - (len(samples) - 1 - i) * 56
+            icon = open_image(icon_bytes.get(species.id), species.label or "物种")
+            icon_disc(
+                content,
+                draw,
+                icon,
+                cx,
+                y + 36,
+                24,
+                ring=grade_color(species.grade),
+                fill=TILE_BG,
+                placeholder=species.grade or "?",
+                font=font_set.get(14, True),
+                placeholder_fill=grade_color(species.grade),
+            )
+
+    footer_y = top + len(kinds) * row_h + 4
+    draw.line([(pad, footer_y), (width - pad, footer_y)], fill=LINE, width=1)
+    draw.text((pad, footer_y + 14), "数据来源：布谷工具箱 · bugu.nsun200512.cc", font=font_set.get(15), fill=FAINT)
+    return flatten(content, width)
