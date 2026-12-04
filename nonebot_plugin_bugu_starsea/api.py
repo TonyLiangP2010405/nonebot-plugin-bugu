@@ -113,13 +113,22 @@ class StarSeaClient:
         self.transport = transport
 
         self._client: Optional[httpx.AsyncClient] = None
-        self._data_lock = asyncio.Lock()
+        # 锁要等第一次 await 时再建：Python 3.9 的 asyncio.Lock 会在构造时绑事件循环，
+        # 万一客户端是在没有运行循环的环境里创建的就容易踩「另一个循环」的坑。
+        self._data_lock: Optional[asyncio.Lock] = None
+        self._image_lock_guard: Optional[asyncio.Lock] = None
         self._data: Optional[StarSeaData] = None
         self._data_at: float = 0.0
         self._image_locks: Dict[str, asyncio.Lock] = {}
-        self._image_lock_guard = asyncio.Lock()
 
     # ------------------------------------------------------------ 生命周期
+
+    def _lock(self, name: str) -> asyncio.Lock:
+        lock = getattr(self, name)
+        if lock is None:
+            lock = asyncio.Lock()
+            setattr(self, name, lock)
+        return lock
 
     def _http(self) -> httpx.AsyncClient:
         if self._client is None or self._client.is_closed:
@@ -181,7 +190,7 @@ class StarSeaClient:
         if not force and self._data is not None and now - self._data_at < self.data_ttl:
             return self._data
 
-        async with self._data_lock:
+        async with self._lock("_data_lock"):
             now = time.monotonic()
             if not force and self._data is not None and now - self._data_at < self.data_ttl:
                 return self._data
@@ -214,7 +223,7 @@ class StarSeaClient:
             if cached is not None:
                 return cached
 
-        async with self._image_lock_guard:
+        async with self._lock("_image_lock_guard"):
             lock = self._lock_for(url)
         async with lock:
             if cache is not None:
