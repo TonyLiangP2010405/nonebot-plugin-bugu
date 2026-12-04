@@ -1,5 +1,6 @@
 # nonebot-plugin-bugu
 
+[![PyPI](https://img.shields.io/pypi/v/nonebot-plugin-bugu)](https://pypi.org/project/nonebot-plugin-bugu/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.9%2B-blue)](pyproject.toml)
 [![NoneBot2](https://img.shields.io/badge/NoneBot2-2.2%2B-5B8FF9)](https://nonebot.dev)
@@ -28,26 +29,16 @@
 
 需要 Python 3.9+ 和 NoneBot2（OneBot V11 适配器）。
 
-### 从源码安装（当前可用）
-
-```bash
-git clone https://github.com/TonyLiangP2010405/nonebot-plugin-bugu
-cd nonebot-plugin-bugu
-poetry install
-```
-
-装到已有 bot 环境：
-
-```bash
-pip install git+https://github.com/TonyLiangP2010405/nonebot-plugin-bugu
-```
-
-### 发布到 PyPI 后
-
 ```bash
 nb plugin install nonebot-plugin-bugu   # nb-cli
 pip install nonebot-plugin-bugu         # pip
 poetry add nonebot-plugin-bugu          # poetry
+```
+
+也可以直接从源码装：
+
+```bash
+pip install git+https://github.com/TonyLiangP2010405/nonebot-plugin-bugu
 ```
 
 加载方式：
