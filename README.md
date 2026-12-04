@@ -1,7 +1,8 @@
 # nonebot-plugin-bugu-starsea
 
-[![PyPI](https://img.shields.io/badge/PyPI-nonebot--plugin--bugu--starsea-blue)](https://pypi.org/project/nonebot-plugin-bugu-starsea/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.9%2B-blue)](pyproject.toml)
+[![NoneBot2](https://img.shields.io/badge/NoneBot2-2.2%2B-5B8FF9)](https://nonebot.dev)
 
 星布谷地「**星海地图**」查询插件 —— 数据来自 [布谷工具箱](https://bugu.nsun200512.cc/map)。
 
@@ -26,22 +27,26 @@
 
 需要 Python 3.9+ 和 NoneBot2（OneBot V11 适配器）。
 
-### 使用 nb-cli 安装
+### 从源码安装（当前可用）
 
 ```bash
-nb plugin install nonebot-plugin-bugu-starsea
+git clone https://github.com/TonyLiangP2010405/nonebot-plugin-bugu-starsea
+cd nonebot-plugin-bugu-starsea
+poetry install
 ```
 
-### 使用 pip 安装
+或者装到你现有的 bot 环境里：
 
 ```bash
-pip install nonebot-plugin-bugu-starsea
+pip install git+https://github.com/TonyLiangP2010405/nonebot-plugin-bugu-starsea
 ```
 
-### 使用 poetry 安装
+### 发布到 PyPI 后
 
 ```bash
-poetry add nonebot-plugin-bugu-starsea
+nb plugin install nonebot-plugin-bugu-starsea   # nb-cli
+pip install nonebot-plugin-bugu-starsea         # pip
+poetry add nonebot-plugin-bugu-starsea          # poetry
 ```
 
 安装后在 `bot.py` 里正常加载插件即可：
