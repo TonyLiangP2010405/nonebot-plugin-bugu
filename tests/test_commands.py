@@ -237,3 +237,20 @@ async def test_unknown_argument_still_replies(app, make_event, starsea_data, mon
         event = make_event("/星海地图 H83", user_id=200002)
         ctx.receive_event(bot, event)
         ctx.should_call_send(event, commands.textlib.map_text(starsea_data, starsea_data.maps[0]), None)
+
+
+async def test_refresh_command(app, make_event, starsea_data, monkeypatch) -> None:
+    from nonebot_plugin_bugu_starsea import commands
+
+    client = FakeClient(starsea_data)
+    monkeypatch.setattr(commands, "get_client", lambda config=None: client)
+
+    async with app.test_matcher(commands.starsea_refresh) as ctx:
+        bot = ctx.create_bot()
+        event = make_event("/星海刷新", user_id=10001)
+        ctx.receive_event(bot, event)
+        ctx.should_call_send(
+            event,
+            "已刷新：1 个区域 / 3 个点位 / 9 种物种，清掉 0 张缓存图片",
+            None,
+        )
