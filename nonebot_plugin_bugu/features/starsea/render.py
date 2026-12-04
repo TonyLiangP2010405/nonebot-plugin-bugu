@@ -1,14 +1,13 @@
 """星海地图卡片：区域底图 + 点位详情。
 
 两张图都遵循布谷工具箱的深色星空主题，等级沿用站点配色
-（S 金 / A 紫 / B 蓝 / C 灰）。传入 ``collected`` 时会在图标上标绿勾、
-在图例里显示收集进度。
+（S 金 / A 紫 / B 蓝 / C 灰）。
 """
 
 from __future__ import annotations
 
 import math
-from typing import Dict, List, Optional, Sequence, Set, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
 from ...draw import (
     BG_BOTTOM,
@@ -23,7 +22,6 @@ from ...draw import (
     Draw,
     DrawError,
     bold_text,
-    check_mark,
     chip,
     draw_paragraph,
     finish,
@@ -58,9 +56,7 @@ def _map_kinds(data: StarSeaData, sea_map: SeaMap) -> List[str]:
     return kinds
 
 
-def _legend_meta(
-    data: StarSeaData, point: SeaPoint, collected: Optional[Set[int]]
-) -> str:
+def _legend_meta(data: StarSeaData, point: SeaPoint) -> str:
     species = data.species_of(point)
     if not species:
         return point.type_name or "特殊点位"
@@ -68,11 +64,7 @@ def _legend_meta(
     for sp in species:
         if sp.kind_name not in kinds:
             kinds.append(sp.kind_name)
-    meta = f"{'/'.join(kinds[:3])} · {len(species)} 种"
-    if collected:
-        done = sum(1 for sp in species if sp.id in collected)
-        meta += f" · 已收 {done}/{len(species)}"
-    return meta
+    return f"{'/'.join(kinds[:3])} · {len(species)} 种"
 
 
 def render_map_card(
@@ -82,7 +74,6 @@ def render_map_card(
     *,
     fonts: Optional[FontSet] = None,
     width: int = 1200,
-    collected: Optional[Set[int]] = None,
 ) -> bytes:
     """渲染区域地图：底图 + 编号点位 + 图例。"""
     require_pillow()
@@ -175,7 +166,7 @@ def render_map_card(
         )
         draw.text(
             (x + 40, y + 27),
-            fit_text(draw, _legend_meta(data, point, collected), meta_font, col_w - 52),
+            fit_text(draw, _legend_meta(data, point), meta_font, col_w - 52),
             font=meta_font,
             fill=DIM,
         )
@@ -229,7 +220,6 @@ def render_point_card(
     *,
     fonts: Optional[FontSet] = None,
     width: int = 1040,
-    collected: Optional[Set[int]] = None,
 ) -> bytes:
     """渲染点位详情：头图 + 标题 + 按大类分组的图标墙。"""
     require_pillow()
@@ -299,9 +289,6 @@ def render_point_card(
     species_total = sum(len(lst) for _, lst, _ in groups)
     if species_total:
         meta = f"{species_total} 种可采集物 · {len(groups)} 个大类 · {sea_map.display_name}"
-        if collected:
-            done = sum(1 for sp in data.species_of(point) if sp.id in collected)
-            meta += f" · 已收集 {done}/{species_total}"
     elif point.is_station and sea_map.encounters:
         meta = f"{point.type_name or '传送点'} · 本区可初次偶遇 {len(sea_map.encounters)} 位友邻"
     else:
@@ -347,7 +334,6 @@ def render_point_card(
                     font_set=font_set,
                     name_width=tile_w - 12,
                     flower_state=flower_states.get(species.id),
-                    done=bool(collected and species.id in collected),
                 )
             cursor += math.ceil(len(species_list) / columns) * tile_h + section_gap
     elif point.special:
@@ -427,7 +413,6 @@ def _draw_species_tile(
     font_set: FontSet,
     name_width: float,
     flower_state: Optional[int] = None,
-    done: bool = False,
 ) -> None:
     color = grade_color(species.grade)
     icon = open_image(icon_bytes, species.label or "物种")
@@ -472,10 +457,6 @@ def _draw_species_tile(
             fill=TYPE_CHIP_INK,
             anchor="mm",
         )
-
-    # 已收集：右上角绿勾
-    if done:
-        check_mark(draw, cx + radius * 0.72, cy - radius * 0.72, 12)
 
     # 名字（最多两行）
     name_font = font_set.get(16)

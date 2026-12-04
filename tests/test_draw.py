@@ -105,12 +105,11 @@ def test_background_and_encode() -> None:
 def test_number_badge_and_check() -> None:
     from PIL import Image, ImageDraw
 
-    from nonebot_plugin_bugu.draw import check_mark, number_badge
+    from nonebot_plugin_bugu.draw import number_badge
 
     image = Image.new("RGBA", (200, 200))
     draw = ImageDraw.Draw(image)
     fonts = _fonts()
     number_badge(draw, 50, 50, 1, fonts.get(16, True), special=False)
     number_badge(draw, 50, 100, 12, fonts.get(16, True), special=True)
-    check_mark(draw, 150, 50, 12)
     assert image.getbbox() is not None

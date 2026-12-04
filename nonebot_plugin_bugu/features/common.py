@@ -4,13 +4,12 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass
-from typing import Callable, Optional, Set, Union
+from typing import Callable, Optional, Union
 
 import nonebot
 from nonebot.log import logger
 
 from ..api import BuguClient
-from ..collection import KINDS, CollectionStore
 from ..config import Config
 from ..draw import DrawError
 from ..fonts import FontError, FontSet
@@ -25,36 +24,6 @@ class ReplyEnv:
     client: BuguClient
     config: Config
     fonts: Optional[FontSet]
-    user_id: str = ""
-    store: Optional[CollectionStore] = None
-
-    def collected(self, kind: str) -> Set[str]:
-        """当前用户某一类的收集集合（没有登录态 / 没存过就是空集）。"""
-        if self.store is None or not self.user_id:
-            return set()
-        return self.store.items(self.user_id, kind)
-
-    def collected_ids(self, kind: str) -> Set[int]:
-        """星海物种 / 菜谱的 key 是数字，这里直接转好。"""
-        out: Set[int] = set()
-        for value in self.collected(kind):
-            try:
-                out.add(int(value))
-            except (TypeError, ValueError):
-                continue
-        return out
-
-    @property
-    def collected_totals(self) -> dict:
-        """各类进度条数（用于「收藏」概览）。"""
-        if self.store is None or not self.user_id:
-            return {}
-        return {kind: len(self.store.items(self.user_id, kind)) for kind in KINDS}
-
-    def is_collected(self, kind: str, key) -> bool:
-        if self.store is None or not self.user_id:
-            return False
-        return self.store.has(self.user_id, kind, key)
 
     @property
     def can_render(self) -> bool:

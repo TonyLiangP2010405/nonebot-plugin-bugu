@@ -51,17 +51,6 @@ def test_render_map_card(starsea_data) -> None:
     assert _size(png)[0] == 1200
 
 
-def test_render_map_card_with_collection(starsea_data) -> None:
-    from nonebot_plugin_bugu.features.starsea.render import render_map_card
-
-    point = next(p for p in starsea_data.maps[0].points if p.species_ids)
-    collected = {point.species_ids[0]}
-    png = render_map_card(
-        starsea_data, starsea_data.maps[0], _png((600, 338)), fonts=_fonts(), collected=collected
-    )
-    assert png.startswith(PNG_MAGIC)
-
-
 def test_render_map_card_missing_image(starsea_data) -> None:
     from nonebot_plugin_bugu.draw import DrawError
     from nonebot_plugin_bugu.features.starsea.render import render_map_card
@@ -81,24 +70,6 @@ def test_render_point_card(starsea_data) -> None:
     )
     assert png.startswith(PNG_MAGIC)
     assert _size(png)[0] == 1040
-
-
-def test_render_point_card_with_collection(starsea_data) -> None:
-    from nonebot_plugin_bugu.features.starsea.render import render_point_card
-
-    sea_map = starsea_data.maps[0]
-    point = next(p for p in sea_map.points if p.name == "迷途小屋之屿")
-    species = starsea_data.species_of(point)
-    png = render_point_card(
-        starsea_data,
-        sea_map,
-        point,
-        None,
-        {},
-        fonts=_fonts(),
-        collected={sp.id for sp in species[:3]},
-    )
-    assert png.startswith(PNG_MAGIC)
 
 
 def test_render_point_card_without_assets(starsea_data) -> None:

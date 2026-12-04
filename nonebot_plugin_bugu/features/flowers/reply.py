@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from typing import List
 
-from ...collection import KIND_FLOWER
 from ...values import grade_text
 from ..common import Reply, ReplyEnv, render_card, usage
 from .data import Flower, FlowerBook
@@ -89,7 +88,6 @@ async def _species_reply(book: FlowerBook, species: str, env: ReplyEnv) -> Reply
             species,
             {name: fetched.get(url) for name, url in url_map.items()},
             fonts=env.fonts,
-            collected=env.collected(KIND_FLOWER) or None,
             label="鲜花培育卡片",
         )
     return png if png is not None else species_text(book, species)

@@ -14,7 +14,6 @@ from ...draw import (
     YELLOW,
     Draw,
     bold_text,
-    check_mark,
     chip,
     finish,
     fit_text,
@@ -136,8 +135,6 @@ def _draw_tile(
     cy: float,
     radius: int,
     fonts: FontSet,
-    *,
-    done: bool = False,
 ) -> None:
     icon = open_image(icon_bytes, "鲜花图标")
     icon_disc(
@@ -162,9 +159,6 @@ def _draw_tile(
             width=2,
         )
         draw.text((bx, by), flower.grade, font=fonts.get(13, True), fill=TYPE_CHIP_INK, anchor="mm")
-
-    if done:
-        check_mark(draw, cx + radius * 0.72, cy - radius * 0.72, 11)
 
     font = fonts.get(15)
     for i, line in enumerate(wrap_text(draw, flower.name, font, radius * 3, max_lines=1)):
@@ -193,7 +187,6 @@ def render_flower_card(
     *,
     fonts: Optional[FontSet] = None,
     width: int = 1040,
-    collected: Optional[set] = None,
 ) -> bytes:
     require_pillow()
     font_set = resolve_fontset(fonts)
@@ -288,7 +281,6 @@ def render_flower_card(
             cy,
             38,
             font_set,
-            done=bool(collected and flower.name in collected),
         )
 
     return finish(

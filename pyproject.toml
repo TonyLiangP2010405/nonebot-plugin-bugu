@@ -1,7 +1,7 @@
 [project]
 name = "nonebot-plugin-bugu"
-version = "0.2.1"
-description = "布谷工具箱（星布谷地小助手）：菜谱、星海地图、友邻备忘、鲜花培育与收集进度"
+version = "0.3.0"
+description = "布谷工具箱（星布谷地小助手）：菜谱、星海地图、友邻备忘与鲜花培育"
 authors = [{ name = "TonyLiangP2010405" }]
 license = "MIT"
 readme = "README.md"

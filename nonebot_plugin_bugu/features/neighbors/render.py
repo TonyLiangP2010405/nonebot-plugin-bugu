@@ -109,7 +109,6 @@ def render_neighbor_card(
     *,
     fonts: Optional[FontSet] = None,
     width: int = 1000,
-    collected: Optional[set] = None,
 ) -> bytes:
     require_pillow()
     font_set = resolve_fontset(fonts)

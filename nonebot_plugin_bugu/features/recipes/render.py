@@ -19,7 +19,6 @@ from ...draw import (
     YELLOW,
     Draw,
     bold_text,
-    chip,
     chip_row,
     draw_paragraph,
     finish,
@@ -142,7 +141,6 @@ def render_recipe_card(
     *,
     fonts: Optional[FontSet] = None,
     width: int = 1000,
-    unlocked: bool = False,
 ) -> bytes:
     require_pillow()
     font_set = resolve_fontset(fonts)
@@ -181,20 +179,6 @@ def render_recipe_card(
             font=font_set.get(40, True),
             fill=DIM,
             anchor="mm",
-        )
-
-    if unlocked:
-        chip(
-            draw,
-            pad + 12,
-            pad + art - 42,
-            "已解锁",
-            font_set.get(14, True),
-            fill=(76, 175, 98),
-            ink=(255, 255, 255),
-            pad_x=12,
-            height=26,
-            radius=13,
         )
 
     avatar = open_image(images.get(recipe.neighbor.icon) if recipe.neighbor else None, "友邻头像")

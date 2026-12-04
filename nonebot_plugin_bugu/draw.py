@@ -38,7 +38,6 @@ BADGE_BLUE = (32, 52, 92)
 BADGE_BLUE_LINE = (108, 148, 210)
 TYPE_CHIP_INK = (42, 33, 24)
 SPECIALTY_BLUE = (59, 130, 196)
-GREEN = (76, 175, 98)
 
 GRADE_COLORS = {
     "S": (198, 158, 58),
@@ -312,30 +311,6 @@ def number_badge(
         fill, outline, ink = BADGE_BLUE, BADGE_BLUE_LINE, CREAM
     draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=fill, outline=outline, width=2)
     draw.text((cx, cy), str(number), font=font, fill=ink, anchor="mm")
-
-
-def check_mark(
-    draw: ImageDraw.ImageDraw,
-    cx: float,
-    cy: float,
-    radius: int,
-    *,
-    fill=GREEN,
-    outline=(11, 16, 36),
-) -> None:
-    """右上角的绿色对勾（收集进度）。"""
-    draw.ellipse(
-        [cx - radius, cy - radius, cx + radius, cy + radius],
-        fill=fill,
-        outline=outline,
-        width=2,
-    )
-    r = radius * 0.5
-    draw.line(
-        [(cx - r * 0.8, cy + r * 0.1), (cx - r * 0.2, cy + r * 0.7), (cx + r, cy - r * 0.68)],
-        fill=(255, 255, 255),
-        width=max(2, radius // 5),
-    )
 
 
 def icon_disc(

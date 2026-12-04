@@ -2,7 +2,6 @@ import io
 
 import pytest
 
-from nonebot_plugin_bugu.collection import CollectionStore
 from nonebot_plugin_bugu.config import Config
 from nonebot_plugin_bugu.features.common import ReplyEnv
 from nonebot_plugin_bugu.features.recipes import reply as recipe_reply
@@ -21,8 +20,6 @@ def make_env(fake_client, **overrides) -> ReplyEnv:
         client=fake_client,
         config=Config(bugu_image_enabled=False, **overrides),
         fonts=None,
-        user_id="100",
-        store=CollectionStore(None),
     )
 
 
@@ -228,7 +225,7 @@ def test_render_recipe_card(recipe_book) -> None:
     from nonebot_plugin_bugu.features.recipes.render import render_recipe_card
 
     recipe = recipe_book.find_exact("竹香苹果冰")
-    png = render_recipe_card(recipe_book, recipe, {}, fonts=_fonts(), unlocked=True)
+    png = render_recipe_card(recipe_book, recipe, {}, fonts=_fonts())
     assert png.startswith(PNG_MAGIC)
     from PIL import Image
 

@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-from typing import List, Optional, Sequence, Tuple
+from typing import List, Sequence, Tuple
 
-from ...collection import KIND_STARSEA
 from ...values import grade_text
 from ..common import Reply, ReplyEnv, command_start, render_card, usage
 from .data import SeaMap, SeaPoint, Species, StarSeaData
@@ -37,18 +36,12 @@ def map_list_text(data: StarSeaData) -> str:
     return "\n".join(lines)
 
 
-def map_text(
-    data: StarSeaData, sea_map: SeaMap, collected: Optional[set] = None
-) -> str:
+def map_text(data: StarSeaData, sea_map: SeaMap) -> str:
     lines = [f"【{sea_map.display_name}】{sea_map.code} · {len(sea_map.points)} 个点位", ""]
     for point in sea_map.ordered_points():
         species = data.species_of(point)
         type_name = f" · {point.type_name}" if point.type_name else ""
-        count = f"（{len(species)} 种" if species else "（"
-        if species and collected:
-            done = sum(1 for sp in species if sp.id in collected)
-            count += f"·已收 {done}/{len(species)}"
-        count += "）" if species else ""
+        count = f"（{len(species)} 种）" if species else ""
         lines.append(f"· {point.name}{type_name}{count}")
     if sea_map.encounters:
         lines.append("")
@@ -76,21 +69,12 @@ def species_tag(species: Species) -> str:
     return f"{species.label}({meta})" if meta else species.label
 
 
-def point_text(
-    data: StarSeaData,
-    sea_map: SeaMap,
-    point: SeaPoint,
-    collected: Optional[set] = None,
-) -> str:
+def point_text(data: StarSeaData, sea_map: SeaMap, point: SeaPoint) -> str:
     groups = data.groups_of(point)
     species_total = sum(len(lst) for _, lst in groups)
     head = [f"【{point.name}】{point.type_name or '点位'}"]
     if groups:
-        line = f"{sea_map.display_name} · {species_total} 种可采集物 · {len(groups)} 个大类"
-        if collected:
-            done = sum(1 for sp in data.species_of(point) if sp.id in collected)
-            line += f" · 已收集 {done}/{species_total}"
-        head.append(line)
+        head.append(f"{sea_map.display_name} · {species_total} 种可采集物 · {len(groups)} 个大类")
     elif point.is_station and sea_map.encounters:
         head.append(f"{point.type_name or '传送点'} · 本区可初次偶遇 {len(sea_map.encounters)} 位友邻")
     elif point.special:
@@ -199,24 +183,16 @@ def empty_text() -> str:
 
 
 async def _map_reply(data: StarSeaData, sea_map: SeaMap, env: ReplyEnv) -> Reply:
-    collected = env.collected_ids(KIND_STARSEA)
     png = None
     if env.can_render:
         raw = await env.client.get_image(sea_map.image)
         png = await render_card(
-            render_map_card,
-            data,
-            sea_map,
-            raw,
-            fonts=env.fonts,
-            collected=collected or None,
-            label="星海地图卡片",
+            render_map_card, data, sea_map, raw, fonts=env.fonts, label="星海地图卡片"
         )
-    return png if png is not None else map_text(data, sea_map, collected or None)
+    return png if png is not None else map_text(data, sea_map)
 
 
 async def _point_reply(data: StarSeaData, sea_map: SeaMap, point: SeaPoint, env: ReplyEnv) -> Reply:
-    collected = env.collected_ids(KIND_STARSEA)
     png = None
     if env.can_render:
         species = data.species_of(point)
@@ -231,10 +207,9 @@ async def _point_reply(data: StarSeaData, sea_map: SeaMap, point: SeaPoint, env:
             images.get(point.header),
             icons,
             fonts=env.fonts,
-            collected=collected or None,
             label="星海点位卡片",
         )
-    return png if png is not None else point_text(data, sea_map, point, collected or None)
+    return png if png is not None else point_text(data, sea_map, point)
 
 
 # ------------------------------------------------------------------ 命令

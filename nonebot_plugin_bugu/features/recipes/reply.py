@@ -5,7 +5,6 @@ from __future__ import annotations
 import random
 from typing import Dict, List, Sequence, Set, Tuple
 
-from ...collection import KIND_RECIPE
 from ...values import grade_text
 from ..common import Reply, ReplyEnv, render_card, usage
 from .data import Recipe, RecipeBook
@@ -161,7 +160,6 @@ async def _recipe_reply(book: RecipeBook, recipe: Recipe, env: ReplyEnv) -> Repl
             recipe,
             images,
             fonts=env.fonts,
-            unlocked=env.is_collected(KIND_RECIPE, recipe.number),
             label="菜谱卡片",
         )
     return png if png is not None else recipe_text(book, recipe)

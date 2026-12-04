@@ -2,7 +2,6 @@ import io
 
 import pytest
 
-from nonebot_plugin_bugu.collection import CollectionStore
 from nonebot_plugin_bugu.config import Config
 from nonebot_plugin_bugu.features.common import ReplyEnv
 from nonebot_plugin_bugu.features.flowers import reply as flower_reply
@@ -15,8 +14,6 @@ def make_env(fake_client, **overrides) -> ReplyEnv:
         client=fake_client,
         config=Config(bugu_image_enabled=False, **overrides),
         fonts=None,
-        user_id="100",
-        store=CollectionStore(None),
     )
 
 
@@ -129,9 +126,3 @@ def test_render_card(flower_book) -> None:
         assert img.width == 1040
 
 
-def test_render_card_with_collection(flower_book) -> None:
-    from nonebot_plugin_bugu.features.flowers.render import render_flower_card
-
-    names = {f.name for f in flower_book.flowers_of("百合")}
-    png = render_flower_card(flower_book, "百合", {}, fonts=_fonts(), collected=names)
-    assert png.startswith(PNG_MAGIC)

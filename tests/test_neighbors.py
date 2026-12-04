@@ -2,7 +2,6 @@ import io
 
 import pytest
 
-from nonebot_plugin_bugu.collection import CollectionStore
 from nonebot_plugin_bugu.config import Config
 from nonebot_plugin_bugu.features.common import ReplyEnv
 from nonebot_plugin_bugu.features.neighbors import reply as neighbor_reply
@@ -15,8 +14,6 @@ def make_env(fake_client, **overrides) -> ReplyEnv:
         client=fake_client,
         config=Config(bugu_image_enabled=False, **overrides),
         fonts=None,
-        user_id="100",
-        store=CollectionStore(None),
     )
 
 

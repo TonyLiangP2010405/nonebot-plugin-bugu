@@ -33,7 +33,6 @@ def test_commands_registered() -> None:
         commands.recipe_search,
         commands.neighbor,
         commands.flower,
-        commands.collection,
         commands.refresh,
     ):
         assert matcher is not None
@@ -48,4 +47,3 @@ def test_help_text() -> None:
     assert "/星海" in text
     assert "/友邻" in text
     assert "/鲜花" in text
-    assert "/收藏" in text

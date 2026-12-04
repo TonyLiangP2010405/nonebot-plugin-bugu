@@ -110,9 +110,6 @@ class FlowerBook:
     def is_star_seed(self, species: str) -> bool:
         return self.area_of(species).startswith("星海花种")
 
-    def collected_names(self, species: str) -> List[str]:
-        return [f.name for f in self.flowers_of(species)]
-
 
 def parse_flowers(payload: Dict[str, Any], base: str) -> FlowerBook:
     if not isinstance(payload, dict):

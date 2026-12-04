@@ -16,14 +16,13 @@ from nonebot.params import CommandArg
 from nonebot.permission import SUPERUSER
 
 from .api import BuguError
-from .features import collection as collection_feature
 from .features.common import Reply, ReplyEnv, command_start
 from .features.flowers import reply as flower_feature
 from .features.neighbors import reply as neighbor_feature
 from .features.recipes import reply as recipe_feature
 from .features.starsea import reply as starsea_feature
 from .fonts import FontError, FontSet
-from .runtime import get_client, get_config, get_fonts, get_store
+from .runtime import get_client, get_config, get_fonts
 
 PRIORITY = 12
 
@@ -38,7 +37,6 @@ recipe = on_command("菜谱", priority=PRIORITY, block=True)
 recipe_search = on_command("菜谱查", aliases={"菜谱搜索"}, priority=PRIORITY, block=True)
 neighbor = on_command("友邻", aliases={"友邻备忘"}, priority=PRIORITY, block=True)
 flower = on_command("鲜花", aliases={"花谱", "鲜花培育"}, priority=PRIORITY, block=True)
-collection = on_command("收藏", aliases={"布谷收藏"}, priority=PRIORITY, block=True)
 refresh = on_command("布谷刷新", priority=PRIORITY, block=True, permission=SUPERUSER)
 
 
@@ -66,18 +64,16 @@ class Cooldown:
 _cooldown = Cooldown()
 
 
-def _env(event: Optional[MessageEvent]) -> ReplyEnv:
+def _env() -> ReplyEnv:
     config = get_config()
     client = get_client(config)
-    store = get_store(config)
     fonts: Optional[FontSet] = None
     if config.bugu_image_enabled:
         try:
             fonts = get_fonts(config)
         except FontError as exc:
             logger.warning(f"布谷工具箱没有可用字体，改为纯文字：{exc}")
-    user_id = event.get_user_id() if event is not None else ""
-    return ReplyEnv(client=client, config=config, fonts=fonts, user_id=user_id, store=store)
+    return ReplyEnv(client=client, config=config, fonts=fonts)
 
 
 def _as_segment(reply: Reply):
@@ -112,11 +108,6 @@ def help_text() -> str:
             f"　{start}鲜花　品种列表",
             f"　{start}鲜花 <品种 / 花名>　杂交配方与花色",
             "",
-            "【收集进度】",
-            f"　{start}收藏　总览",
-            f"　{start}收藏 <名字>　标记 / 取消",
-            f"　{start}收藏 星海 / 鲜花 / 菜谱　分类进度",
-            "",
             "数据来源：布谷工具箱 bugu.nsun200512.cc",
         ]
     )
@@ -134,12 +125,10 @@ async def _run(
     matcher_name: str,
     cooldown: bool = True,
 ) -> None:
-    env = _env(event)
-    if env.store is not None:
-        await env.store.ensure_loaded()
+    env = _env()
 
     if cooldown and env.config.bugu_cooldown_seconds:
-        left = _cooldown.remaining(f"{env.user_id}:{matcher_name}", env.config.bugu_cooldown_seconds)
+        left = _cooldown.remaining(f"{event.get_user_id()}:{matcher_name}", env.config.bugu_cooldown_seconds)
         if left > 0:
             await matcher.finish(f"慢一点，{left:.0f} 秒后再试")
 
@@ -203,11 +192,6 @@ async def _handle_neighbor(event: MessageEvent, arg: Message = CommandArg()) -> 
 @flower.handle()
 async def _handle_flower(event: MessageEvent, arg: Message = CommandArg()) -> None:
     await _run(flower, event, arg, flower_feature.reply_flowers, matcher_name="flower")
-
-
-@collection.handle()
-async def _handle_collection(event: MessageEvent, arg: Message = CommandArg()) -> None:
-    await _run(collection, event, arg, collection_feature.reply_collection, matcher_name="collection", cooldown=False)
 
 
 @refresh.handle()

@@ -1,6 +1,5 @@
 import pytest
 
-from nonebot_plugin_bugu.collection import CollectionStore
 from nonebot_plugin_bugu.config import Config
 from nonebot_plugin_bugu.features.common import ReplyEnv
 from nonebot_plugin_bugu.features.starsea import reply as starsea_reply
@@ -14,8 +13,6 @@ def make_env(fake_client, **overrides) -> ReplyEnv:
         client=fake_client,
         config=Config(bugu_image_enabled=False, **overrides),
         fonts=None,
-        user_id="100",
-        store=CollectionStore(None),
     )
 
 
@@ -46,16 +43,6 @@ def test_point_text(starsea_data) -> None:
     assert "9 种可采集物" in text
     assert "疆星步甲(S)" in text
     assert "黑紫蛱蝶(S·特产)" in text
-
-
-def test_point_text_with_collection(starsea_data) -> None:
-    sea_map = starsea_data.maps[0]
-    point = next(p for p in sea_map.points if p.name == "迷途小屋之屿")
-    species = starsea_data.species_of(point)
-    text = starsea_reply.point_text(
-        starsea_data, sea_map, point, collected={species[0].id, species[1].id}
-    )
-    assert "已收集 2/9" in text
 
 
 def test_point_text_station(starsea_data) -> None:
@@ -144,13 +131,7 @@ async def test_reply_map_image(fake_client, starsea_data) -> None:
     Image.new("RGBA", (400, 225), (20, 40, 80, 255)).save(buffer, format="PNG")
     fake_client.images = {sea_map.image: buffer.getvalue()}
 
-    env = ReplyEnv(
-        client=fake_client,
-        config=Cfg(),
-        fonts=fonts,
-        user_id="100",
-        store=CollectionStore(None),
-    )
+    env = ReplyEnv(client=fake_client, config=Cfg(), fonts=fonts)
     reply = await reply_mod.reply_map("H83", env)
     assert isinstance(reply, bytes)
     assert reply.startswith(PNG_MAGIC)

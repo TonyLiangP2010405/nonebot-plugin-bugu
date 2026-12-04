@@ -1,6 +1,5 @@
 import pytest
 
-from nonebot_plugin_bugu.collection import CollectionStore
 from nonebot_plugin_bugu.config import Config
 
 
@@ -9,18 +8,17 @@ def text_config():
     return Config(bugu_image_enabled=False, bugu_cooldown_seconds=0)
 
 
-def _patch(monkeypatch, fake_client, store, config):
+def _patch(monkeypatch, fake_client, config):
     from nonebot_plugin_bugu import commands
 
     monkeypatch.setattr(commands, "get_config", lambda: config)
     monkeypatch.setattr(commands, "get_client", lambda cfg=None: fake_client)
-    monkeypatch.setattr(commands, "get_store", lambda cfg=None: store)
     monkeypatch.setattr(commands, "get_fonts", lambda cfg=None: None)
     return commands
 
 
 async def test_help_matcher(app, make_event, fake_client, text_config, monkeypatch) -> None:
-    commands = _patch(monkeypatch, fake_client, CollectionStore(None), text_config)
+    commands = _patch(monkeypatch, fake_client, text_config)
     expected = commands.help_text()
 
     async with app.test_matcher(commands.bugu) as ctx:
@@ -31,7 +29,7 @@ async def test_help_matcher(app, make_event, fake_client, text_config, monkeypat
 
 
 async def test_recipe_matcher(app, make_event, fake_client, text_config, monkeypatch) -> None:
-    commands = _patch(monkeypatch, fake_client, CollectionStore(None), text_config)
+    commands = _patch(monkeypatch, fake_client, text_config)
 
     async with app.test_matcher(commands.recipe) as ctx:
         bot = ctx.create_bot()
@@ -43,7 +41,7 @@ async def test_recipe_matcher(app, make_event, fake_client, text_config, monkeyp
 
 
 async def test_starsea_map_matcher(app, make_event, fake_client, text_config, monkeypatch) -> None:
-    commands = _patch(monkeypatch, fake_client, CollectionStore(None), text_config)
+    commands = _patch(monkeypatch, fake_client, text_config)
 
     async with app.test_matcher(commands.starsea_map) as ctx:
         bot = ctx.create_bot()
@@ -56,21 +54,8 @@ async def test_starsea_map_matcher(app, make_event, fake_client, text_config, mo
         )
 
 
-async def test_collection_matcher(app, make_event, fake_client, text_config, monkeypatch) -> None:
-    store = CollectionStore(None)
-    commands = _patch(monkeypatch, fake_client, store, text_config)
-
-    async with app.test_matcher(commands.collection) as ctx:
-        bot = ctx.create_bot()
-        event = make_event("/收藏 疆星步甲", user_id=300004)
-        ctx.receive_event(bot, event)
-        ctx.should_call_send(event, "✓ 已标记收集：疆星步甲（星海物种 · 昆虫 · S）\n星海物种进度：1 / 9", None)
-
-    assert store.has("300004", "starsea", 1) is True
-
-
 async def test_refresh_matcher(app, make_event, fake_client, text_config, monkeypatch) -> None:
-    commands = _patch(monkeypatch, fake_client, CollectionStore(None), text_config)
+    commands = _patch(monkeypatch, fake_client, text_config)
 
     async def preload_all(force: bool = False):
         return {

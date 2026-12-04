@@ -1,4 +1,4 @@
-"""运行时单例：HTTP 客户端、字体、收集进度。
+"""运行时单例：HTTP 客户端、字体。
 
 插件里所有命令都从这里拿，避免每次请求都新建连接池。
 """
@@ -12,42 +12,25 @@ from typing import Optional
 from nonebot import get_plugin_config
 
 from .api import BuguClient, ImageCache
-from .collection import CollectionStore
 from .config import Config
 from .fonts import FontSet, resolve_fonts
 
 _client: Optional[BuguClient] = None
 _fonts: Optional[FontSet] = None
 _fonts_key: Optional[tuple] = None
-_store: Optional[CollectionStore] = None
 
 
 def get_config() -> Config:
     return get_plugin_config(Config)
 
 
-def _localstore_dir(kind: str) -> Optional[Path]:
-    try:
-        from nonebot_plugin_localstore import get_plugin_cache_dir, get_plugin_data_dir
-
-        base = get_plugin_data_dir() if kind == "data" else get_plugin_cache_dir()
-        return base
-    except Exception:  # localstore 没装 / 不在插件上下文中
-        return None
-
-
 def default_cache_dir() -> Path:
-    base = _localstore_dir("cache")
-    if base is not None:
-        return base / "images"
-    return Path(tempfile.gettempdir()) / "nonebot-plugin-bugu" / "images"
+    try:
+        from nonebot_plugin_localstore import get_plugin_cache_dir
 
-
-def default_data_dir() -> Path:
-    base = _localstore_dir("data")
-    if base is not None:
-        return base
-    return Path(tempfile.gettempdir()) / "nonebot-plugin-bugu" / "data"
+        return get_plugin_cache_dir() / "images"
+    except Exception:  # localstore 没装 / 不在插件上下文中
+        return Path(tempfile.gettempdir()) / "nonebot-plugin-bugu" / "images"
 
 
 def get_client(config: Optional[Config] = None) -> BuguClient:
@@ -94,16 +77,3 @@ def reset_fonts() -> None:
     _fonts = None
     _fonts_key = None
 
-
-def get_store(config: Optional[Config] = None) -> CollectionStore:
-    global _store
-    if _store is None:
-        cfg = config or get_config()
-        path = Path(cfg.bugu_collection_path) if cfg.bugu_collection_path else default_data_dir() / "collection.json"
-        _store = CollectionStore(path)
-    return _store
-
-
-def set_store(store: Optional[CollectionStore]) -> None:
-    global _store
-    _store = store
