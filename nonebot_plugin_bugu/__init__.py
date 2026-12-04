@@ -28,3 +28,7 @@ __plugin_meta__ = PluginMetadata(
 require("nonebot_plugin_localstore")
 
 from . import commands as commands  # noqa: E402,F401
+from .warmup import setup as setup_warmup  # noqa: E402
+
+# 后台定时预热（常开）：启动先刷一遍，之后按缓存 TTL 的一半循环刷新
+setup_warmup()
