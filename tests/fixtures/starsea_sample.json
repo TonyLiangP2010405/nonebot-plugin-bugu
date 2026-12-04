@@ -1,0 +1,314 @@
+{
+ "ready": true,
+ "maps": [
+  {
+   "code": "H83",
+   "name": "禾夏H83区",
+   "note": null,
+   "encounters": [
+    {
+     "name": "伊佐奇",
+     "avatar": "/media/neighbors/avatars/%E4%BC%8A%E4%BD%90%E5%A5%87.png?v=1791138132000"
+    },
+    {
+     "name": "多杰朗",
+     "avatar": "/media/neighbors/avatars/%E5%A4%9A%E6%9D%B0%E6%9C%97.png?v=1791138154000"
+    },
+    {
+     "name": "蛮蛮",
+     "avatar": "/media/neighbors/avatars/%E8%9B%AE%E8%9B%AE.png?v=1791138398000"
+    }
+   ],
+   "offsetX": 0,
+   "offsetY": 0,
+   "image": "/media/starsea/map/H83.png?v=1791305264000",
+   "thumb": "/media/starsea/H83/%E7%A6%BE%E5%A4%8FH83%E5%8C%BA.png?v=1791346312000",
+   "points": [
+    {
+     "name": "由此前往塔法T31区",
+     "type": "StarDoor",
+     "typeName": "星门",
+     "typeIcon": "/media/starsea/islet_types/StarDoor.png?v=1791283166000",
+     "special": true,
+     "x": 69.834,
+     "y": 9,
+     "speciesIds": [],
+     "creatures": [],
+     "trees": [],
+     "flowers": [],
+     "specialty": null,
+     "header": "/media/starsea/T31/%E5%A1%94%E6%B3%95T31%E5%8C%BA.png?v=1791346102000",
+     "note": "通往其他星球的门",
+     "hideFlowerState": false
+    },
+    {
+     "name": "迷途小屋之屿",
+     "type": "Insect",
+     "typeName": "昆虫",
+     "typeIcon": "/media/starsea/islet_types/Insect.png?v=1791283122000",
+     "special": false,
+     "x": 59.063,
+     "y": 22.438,
+     "speciesIds": [
+      1,
+      126,
+      14,
+      15,
+      11,
+      12,
+      13,
+      130,
+      169
+     ],
+     "creatures": [
+      "昆虫"
+     ],
+     "trees": [
+      "苹果树",
+      "李树",
+      "银杏树"
+     ],
+     "flowers": [
+      "紫罗兰"
+     ],
+     "specialty": null,
+     "header": "/media/starsea/H83/%E8%BF%B7%E9%80%94%E5%B0%8F%E5%B1%8B%E4%B9%8B%E5%B1%BF.png?v=1791366476000",
+     "note": null,
+     "hideFlowerState": false
+    },
+    {
+     "name": "禾夏H83区",
+     "type": "Station",
+     "typeName": "传送点",
+     "typeIcon": "/media/starsea/islet_types/Station.png?v=1789861072000",
+     "special": true,
+     "x": 43.181,
+     "y": 56.268,
+     "speciesIds": [],
+     "creatures": [],
+     "trees": [],
+     "flowers": [],
+     "specialty": null,
+     "header": "/media/starsea/H83/%E7%A6%BE%E5%A4%8FH83%E5%8C%BA.png?v=1791346312000",
+     "note": null,
+     "hideFlowerState": false
+    }
+   ]
+  }
+ ],
+ "species": [
+  {
+   "id": 1,
+   "name": "疆星步甲",
+   "kind": "昆虫",
+   "kindName": "昆虫",
+   "kindNote": "",
+   "displayName": "疆星步甲",
+   "grade": "S",
+   "isletSpecialty": false,
+   "detail": "它是个冷酷无情的杀手，对它的猎物来说。",
+   "icon": "/media/creatures/insect/%E7%96%86%E6%98%9F%E6%AD%A5%E7%94%B2.png?v=1790329994000",
+   "hasIcon": true,
+   "sort": 1
+  },
+  {
+   "id": 11,
+   "name": "紫罗兰",
+   "kind": "鲜花",
+   "kindName": "鲜花",
+   "kindNote": "",
+   "displayName": "紫罗兰",
+   "grade": "C",
+   "isletSpecialty": true,
+   "detail": "从紫罗兰株上采摘下来的紫罗兰，\n拿在手上能嗅到芬芳，或许可以赠送给他人。",
+   "icon": "/media/flowers/%E7%B4%AB%E7%BD%97%E5%85%B0/%E7%B4%AB%E7%BD%97%E5%85%B0.png?v=1791864870000",
+   "hasIcon": true,
+   "sort": 11,
+   "flowerFamily": "紫罗兰",
+   "flowerColor": "紫色",
+   "flowerState": 0,
+   "flowerStateName": "普通星屿",
+   "flowerStateNote": "特定的星屿状态只会出现对应颜色的鲜花。\n① 普通星屿 ② 物产丰富之屿 ③ 物产丰饶之屿"
+  },
+  {
+   "id": 12,
+   "name": "粉紫罗兰",
+   "kind": "鲜花",
+   "kindName": "鲜花",
+   "kindNote": "",
+   "displayName": "粉紫罗兰",
+   "grade": "C",
+   "isletSpecialty": true,
+   "detail": "从粉紫罗兰株上采摘下来的粉紫罗兰，\n拿在手上能嗅到芬芳，或许可以赠送给他人。",
+   "icon": "/media/flowers/%E7%B4%AB%E7%BD%97%E5%85%B0/%E7%B2%89%E7%B4%AB%E7%BD%97%E5%85%B0.png?v=1791864870000",
+   "hasIcon": true,
+   "sort": 12,
+   "flowerFamily": "紫罗兰",
+   "flowerColor": "粉色",
+   "flowerState": 1,
+   "flowerStateName": "物产丰富之屿",
+   "flowerStateNote": "特定的星屿状态只会出现对应颜色的鲜花。\n① 普通星屿 ② 物产丰富之屿 ③ 物产丰饶之屿"
+  },
+  {
+   "id": 13,
+   "name": "青紫罗兰",
+   "kind": "鲜花",
+   "kindName": "鲜花",
+   "kindNote": "",
+   "displayName": "青紫罗兰",
+   "grade": "C",
+   "isletSpecialty": true,
+   "detail": "从青紫罗兰株上采摘下来的青紫罗兰，\n拿在手上能嗅到芬芳，或许可以赠送给他人。",
+   "icon": "/media/flowers/%E7%B4%AB%E7%BD%97%E5%85%B0/%E9%9D%92%E7%B4%AB%E7%BD%97%E5%85%B0.png?v=1791864872000",
+   "hasIcon": true,
+   "sort": 13,
+   "flowerFamily": "紫罗兰",
+   "flowerColor": "青色",
+   "flowerState": 2,
+   "flowerStateName": "物产丰饶之屿",
+   "flowerStateNote": "特定的星屿状态只会出现对应颜色的鲜花。\n① 普通星屿 ② 物产丰富之屿 ③ 物产丰饶之屿"
+  },
+  {
+   "id": 14,
+   "name": "苹果树",
+   "kind": "树木",
+   "kindName": "树木",
+   "kindNote": "",
+   "displayName": "苹果树",
+   "grade": "C",
+   "isletSpecialty": true,
+   "detail": "成熟的苹果树，\r\n会结出成熟的苹果。\r\n\r\n产物：苹果、原木",
+   "icon": "/media/trees/%E8%8B%B9%E6%9E%9C%E6%A0%91.png?v=1790330860000",
+   "hasIcon": true,
+   "sort": 14
+  },
+  {
+   "id": 15,
+   "name": "李树",
+   "kind": "树木",
+   "kindName": "树木",
+   "kindNote": "",
+   "displayName": "李树",
+   "grade": "C",
+   "isletSpecialty": false,
+   "detail": "成熟的李树，\r\n会结出成熟的李子。\r\n\r\n产物：李子、原木",
+   "icon": "/media/trees/%E6%9D%8E%E6%A0%91.png?v=1790330862000",
+   "hasIcon": true,
+   "sort": 15
+  },
+  {
+   "id": 126,
+   "name": "黑紫蛱蝶",
+   "kind": "昆虫",
+   "kindName": "昆虫",
+   "kindNote": "",
+   "displayName": "黑紫蛱蝶",
+   "grade": "S",
+   "isletSpecialty": true,
+   "detail": "黑紫蛱蝶的生物习性，尚在研究中……",
+   "icon": "/media/creatures/insect/%E9%BB%91%E7%B4%AB%E8%9B%B1%E8%9D%B6.png?v=1790330762000",
+   "hasIcon": true,
+   "sort": 310
+  },
+  {
+   "id": 130,
+   "name": "向日葵双耳陶罐",
+   "kind": "创想卡",
+   "kindName": "创想卡",
+   "kindNote": "该类型仅在物产丰饶之屿的「珍惜旅行惊喜箱」出现。",
+   "displayName": "创想卡：向日葵双耳陶罐",
+   "grade": "A",
+   "isletSpecialty": false,
+   "detail": "绘有向日葵双耳陶罐的创想卡，用于学习如何制作向日葵双耳陶罐。\n\n向日葵系列家具，\n灼灼如初升的太阳。",
+   "icon": "/media/furniture/%E5%90%91%E6%97%A5%E8%91%B5/%E5%90%91%E6%97%A5%E8%91%B5%E5%8F%8C%E8%80%B3%E9%99%B6%E7%BD%90.png?v=1792752238000",
+   "hasIcon": true,
+   "sort": 1
+  },
+  {
+   "id": 169,
+   "name": "白大花马齿苋种子",
+   "kind": "种子",
+   "kindName": "种子",
+   "kindNote": "该类型仅在物产丰饶之屿的「珍惜旅行惊喜箱」出现。",
+   "displayName": "白大花马齿苋种子",
+   "grade": "C",
+   "isletSpecialty": false,
+   "detail": "白大花马齿苋的种子，可以种出白大花马齿苋。",
+   "icon": "/media/seeds/%E7%99%BD%E5%A4%A7%E8%8A%B1%E9%A9%AC%E9%BD%BF%E8%8B%8B%E7%A7%8D%E5%AD%90.png?v=1790332044000",
+   "hasIcon": true,
+   "sort": 5
+  }
+ ],
+ "assets": {
+  "pin": "/media/ui/pin.png?v=1791301172000",
+  "isletSpecialty": "/media/ui/islet_specialty.png?v=1792287310000"
+ },
+ "types": [
+  {
+   "code": "Station",
+   "name": "传送点",
+   "special": true,
+   "icon": "/media/starsea/islet_types/Station.png?v=1789861072000"
+  },
+  {
+   "code": "StarDoor",
+   "name": "星门",
+   "special": true,
+   "icon": "/media/starsea/islet_types/StarDoor.png?v=1791283166000"
+  },
+  {
+   "code": "Crops",
+   "name": "本地农作物",
+   "special": false,
+   "icon": "/media/starsea/islet_types/Crops.png?v=1791283140000"
+  },
+  {
+   "code": "Fish",
+   "name": "河鱼",
+   "special": false,
+   "icon": "/media/starsea/islet_types/Fish.png?v=1791283132000"
+  },
+  {
+   "code": "SeaFish",
+   "name": "海鱼",
+   "special": false,
+   "icon": "/media/starsea/islet_types/SeaFish.png?v=1791283184000"
+  },
+  {
+   "code": "SPFish",
+   "name": "鱼类",
+   "special": false,
+   "icon": "/media/starsea/islet_types/SPFish.png?v=1791283172000"
+  },
+  {
+   "code": "Seafood",
+   "name": "海鲜",
+   "special": false,
+   "icon": "/media/starsea/islet_types/Seafood.png?v=1791283178000"
+  },
+  {
+   "code": "Insect",
+   "name": "昆虫",
+   "special": false,
+   "icon": "/media/starsea/islet_types/Insect.png?v=1791283122000"
+  },
+  {
+   "code": "Ore",
+   "name": "矿石",
+   "special": false,
+   "icon": "/media/starsea/islet_types/Ore.png?v=1791282966000"
+  },
+  {
+   "code": "LocalSpecialties",
+   "name": "本地特产",
+   "special": false,
+   "icon": "/media/starsea/islet_types/LocalSpecialties.png?v=1791283088000"
+  },
+  {
+   "code": "TidesStar",
+   "name": "漂流星",
+   "special": false,
+   "icon": "/media/starsea/islet_types/TidesStar.png?v=1791283160000"
+  }
+ ]
+}
