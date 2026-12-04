@@ -58,6 +58,10 @@ class Config(BaseModel):
         default=0,
         description="粗体字体文件内的索引（.ttc 集合文件用）",
     )
+    bugu_collection_path: str = Field(
+        default="",
+        description="收集进度文件路径，留空用 nonebot-plugin-localstore 的 data 目录",
+    )
 
     @field_validator("bugu_api_base")
     @classmethod

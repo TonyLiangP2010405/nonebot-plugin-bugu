@@ -1,7 +1,7 @@
 [project]
-name = "nonebot-plugin-bugu-starsea"
-version = "0.1.0"
-description = "星布谷地 · 星海地图查询：区域地图、点位采集物、物种出处（布谷工具箱数据源）"
+name = "nonebot-plugin-bugu"
+version = "0.2.0"
+description = "布谷工具箱（星布谷地小助手）：菜谱、星海地图、友邻备忘、鲜花培育与收集进度"
 authors = [{ name = "TonyLiangP2010405" }]
 license = "MIT"
 readme = "README.md"
@@ -12,8 +12,10 @@ keywords = [
     "onebot",
     "bugu",
     "starsea",
+    "recipe",
     "星布谷地",
     "星海地图",
+    "菜谱",
 ]
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -35,18 +37,18 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/TonyLiangP2010405/nonebot-plugin-bugu-starsea"
-Repository = "https://github.com/TonyLiangP2010405/nonebot-plugin-bugu-starsea"
-Issues = "https://github.com/TonyLiangP2010405/nonebot-plugin-bugu-starsea/issues"
+Homepage = "https://github.com/TonyLiangP2010405/nonebot-plugin-bugu"
+Repository = "https://github.com/TonyLiangP2010405/nonebot-plugin-bugu"
+Issues = "https://github.com/TonyLiangP2010405/nonebot-plugin-bugu/issues"
 
 [project.entry-points."nonebot.plugin"]
-nonebot_plugin_bugu_starsea = "nonebot_plugin_bugu_starsea"
+nonebot_plugin_bugu = "nonebot_plugin_bugu"
 
 [tool.nonebot]
-plugins = ["nonebot_plugin_bugu_starsea"]
+plugins = ["nonebot_plugin_bugu"]
 
 [tool.poetry]
-packages = [{ include = "nonebot_plugin_bugu_starsea" }]
+packages = [{ include = "nonebot_plugin_bugu" }]
 
 [tool.poetry.group.dev.dependencies]
 pytest = ">=8.0"

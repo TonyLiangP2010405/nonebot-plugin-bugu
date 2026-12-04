@@ -1,6 +1,6 @@
 import pytest
 
-from nonebot_plugin_bugu_starsea.search import (
+from nonebot_plugin_bugu.features.starsea.search import (
     PointHit,
     find_maps,
     find_points,

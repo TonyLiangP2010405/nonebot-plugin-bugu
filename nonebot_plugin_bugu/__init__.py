@@ -1,0 +1,31 @@
+"""布谷工具箱（星布谷地小助手）NoneBot2 插件。"""
+
+from nonebot import require
+from nonebot.plugin import PluginMetadata
+
+from .config import Config
+
+__plugin_meta__ = PluginMetadata(
+    name="布谷工具箱",
+    description=(
+        "星布谷地小助手：菜谱查询、星海地图、友邻备忘、鲜花培育，"
+        "外加按 QQ 号记录的收集进度。数据来自布谷工具箱"
+    ),
+    usage=(
+        "/布谷 —— 查看全部指令\n"
+        "/菜谱 <菜名 / 编号> —— 菜谱卡片；/菜谱查 <食材 / 类型 / 厨具> 搜索\n"
+        "/星海 <词> —— 星海智能查询；/星海地图 / /星海点位 / /星海查\n"
+        "/友邻 [名字] [喜爱/好感/反感/关于] —— 友邻档案\n"
+        "/鲜花 [品种 / 花名] —— 培育配方与花色\n"
+        "/收藏 [名字] —— 标记收集进度\n"
+        "/布谷刷新 —— 超管：刷新数据并清空图片缓存"
+    ),
+    type="application",
+    homepage="https://github.com/TonyLiangP2010405/nonebot-plugin-bugu",
+    config=Config,
+    supported_adapters={"~onebot.v11"},
+)
+
+require("nonebot_plugin_localstore")
+
+from . import commands as commands  # noqa: E402,F401

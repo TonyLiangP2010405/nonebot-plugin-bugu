@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+from typing import Dict, Optional
 
 import nonebot
 import pytest
@@ -10,7 +11,6 @@ BASE_URL = "https://example.test"
 
 # 在收集阶段就初始化：测试文件可以在模块顶层直接 import 插件模块
 # （插件的 __init__ 里调用了 require()，没有初始化会直接报错）。
-# nonebug 的 session fixture 随后再调用 nonebot.init 时会因为 driver 已存在变成空操作。
 NONEBOT_KWARGS = {
     "driver": "~none",
     "command_start": ["/"],
@@ -23,21 +23,111 @@ def pytest_configure(config: pytest.Config) -> None:
     config.stash[NONEBOT_INIT_KWARGS] = NONEBOT_KWARGS
 
 
-@pytest.fixture(scope="session")
-def sample_payload() -> dict:
-    return json.loads((FIXTURES / "starsea_sample.json").read_text(encoding="utf-8"))
+def _load(name: str) -> dict:
+    return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
 
 
 @pytest.fixture(scope="session")
-def sample_bytes() -> bytes:
-    return (FIXTURES / "starsea_sample.json").read_bytes()
+def starsea_payload() -> dict:
+    return _load("starsea_sample.json")
+
+
+@pytest.fixture(scope="session")
+def recipes_payload() -> dict:
+    return _load("recipes_sample.json")
+
+
+@pytest.fixture(scope="session")
+def neighbors_payload() -> dict:
+    return _load("neighbors_sample.json")
+
+
+@pytest.fixture(scope="session")
+def flowers_payload() -> dict:
+    return _load("flowers_sample.json")
 
 
 @pytest.fixture
-def starsea_data(sample_payload):
-    from nonebot_plugin_bugu_starsea.models import parse_starsea
+def starsea_data(starsea_payload):
+    from nonebot_plugin_bugu.features.starsea.data import parse_starsea
 
-    return parse_starsea(sample_payload, BASE_URL)
+    return parse_starsea(starsea_payload, BASE_URL)
+
+
+@pytest.fixture
+def recipe_book(recipes_payload):
+    from nonebot_plugin_bugu.features.recipes.data import parse_recipes
+
+    return parse_recipes(recipes_payload, BASE_URL)
+
+
+@pytest.fixture
+def neighbor_book(neighbors_payload):
+    from nonebot_plugin_bugu.features.neighbors.data import parse_neighbors
+
+    return parse_neighbors(neighbors_payload, BASE_URL)
+
+
+@pytest.fixture
+def flower_book(flowers_payload):
+    from nonebot_plugin_bugu.features.flowers.data import parse_flowers
+
+    return parse_flowers(flowers_payload, BASE_URL)
+
+
+class FakeClient:
+    """不出网的客户端替身；缺的数据用 None 表示。"""
+
+    def __init__(
+        self,
+        starsea=None,
+        recipes=None,
+        neighbors=None,
+        flowers=None,
+        images: Optional[Dict[str, bytes]] = None,
+    ) -> None:
+        self.starsea = starsea
+        self.recipes = recipes
+        self.neighbors = neighbors
+        self.flowers = flowers
+        self.images = images or {}
+        self.image_cache = None
+        self.calls = {"starsea": 0, "recipes": 0, "neighbors": 0, "flowers": 0}
+
+    async def get_starsea(self, force: bool = False):
+        self.calls["starsea"] += 1
+        return self.starsea
+
+    async def get_recipes(self, force: bool = False):
+        self.calls["recipes"] += 1
+        return self.recipes
+
+    async def get_neighbors(self, force: bool = False):
+        self.calls["neighbors"] += 1
+        return self.neighbors
+
+    async def get_flowers(self, force: bool = False):
+        self.calls["flowers"] += 1
+        return self.flowers
+
+    async def get_image(self, url: str):
+        return self.images.get(url)
+
+    async def get_images(self, urls, concurrency: int = 8):
+        return {url: self.images.get(url) for url in dict.fromkeys(urls) if url}
+
+    def clear_image_cache(self) -> int:
+        return 0
+
+
+@pytest.fixture
+def fake_client(starsea_data, recipe_book, neighbor_book, flower_book):
+    return FakeClient(
+        starsea=starsea_data,
+        recipes=recipe_book,
+        neighbors=neighbor_book,
+        flowers=flower_book,
+    )
 
 
 @pytest.fixture

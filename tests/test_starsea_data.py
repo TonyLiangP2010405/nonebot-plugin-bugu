@@ -1,4 +1,4 @@
-from nonebot_plugin_bugu_starsea.models import grade_text
+from nonebot_plugin_bugu.values import grade_text
 
 
 def test_parse_basic(starsea_data) -> None:
@@ -68,6 +68,11 @@ def test_points_with_species(starsea_data) -> None:
     species = next(sp for sp in data.species.values() if sp.name == "黑紫蛱蝶")
     places = data.points_with_species(species.id)
     assert [p.name for _, p in places] == ["迷途小屋之屿"]
+
+
+def test_ordered_points(starsea_data) -> None:
+    names = [p.name for p in starsea_data.maps[0].ordered_points()]
+    assert names == ["由此前往塔法T31区", "迷途小屋之屿", "禾夏H83区"]
 
 
 def test_find_map(starsea_data) -> None:

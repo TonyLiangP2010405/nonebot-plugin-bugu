@@ -1,0 +1,249 @@
+{
+ "ready": true,
+ "grades": [
+  "S",
+  "A",
+  "B",
+  "C"
+ ],
+ "species": [
+  {
+   "name": "百合",
+   "count": 6
+  },
+  {
+   "name": "紫罗兰",
+   "count": 8
+  }
+ ],
+ "flowers": [
+  {
+   "id": 1,
+   "name": "黄百合",
+   "species": "百合",
+   "color": "黄色",
+   "grade": "C",
+   "area": "禾夏",
+   "sort": 1,
+   "icon": "/media/flowers/%E7%99%BE%E5%90%88/%E9%BB%84%E7%99%BE%E5%90%88.png?v=1791789872000",
+   "hasIcon": true
+  },
+  {
+   "id": 2,
+   "name": "白百合",
+   "species": "百合",
+   "color": "白色",
+   "grade": "C",
+   "area": "禾夏",
+   "sort": 2,
+   "icon": "/media/flowers/%E7%99%BE%E5%90%88/%E7%99%BD%E7%99%BE%E5%90%88.png?v=1791789792000",
+   "hasIcon": true
+  },
+  {
+   "id": 3,
+   "name": "青百合",
+   "species": "百合",
+   "color": "青色",
+   "grade": "C",
+   "area": "禾夏",
+   "sort": 3,
+   "icon": "/media/flowers/%E7%99%BE%E5%90%88/%E9%9D%92%E7%99%BE%E5%90%88.png?v=1791789938000",
+   "hasIcon": true
+  },
+  {
+   "id": 4,
+   "name": "灿黄百合",
+   "species": "百合",
+   "color": "黄色",
+   "grade": "B",
+   "area": "禾夏",
+   "sort": 4,
+   "icon": "/media/flowers/%E7%99%BE%E5%90%88/%E7%81%BF%E9%BB%84%E7%99%BE%E5%90%88.png?v=1791790006000",
+   "hasIcon": true
+  },
+  {
+   "id": 5,
+   "name": "紫霞百合",
+   "species": "百合",
+   "color": "紫色",
+   "grade": "B",
+   "area": "禾夏",
+   "sort": 5,
+   "icon": "/media/flowers/%E7%99%BE%E5%90%88/%E7%B4%AB%E9%9C%9E%E7%99%BE%E5%90%88.png?v=1791790072000",
+   "hasIcon": true
+  },
+  {
+   "id": 6,
+   "name": "黑绒百合",
+   "species": "百合",
+   "color": "黑色,红色",
+   "grade": "A",
+   "area": "禾夏",
+   "sort": 6,
+   "icon": "/media/flowers/%E7%99%BE%E5%90%88/%E9%BB%91%E7%BB%92%E7%99%BE%E5%90%88.png?v=1791790126000",
+   "hasIcon": true
+  },
+  {
+   "id": 51,
+   "name": "紫罗兰",
+   "species": "紫罗兰",
+   "color": "紫色",
+   "grade": "C",
+   "area": "星海花种·禾夏H83区",
+   "sort": 1,
+   "icon": "/media/flowers/%E7%B4%AB%E7%BD%97%E5%85%B0/%E7%B4%AB%E7%BD%97%E5%85%B0.png?v=1791864870000",
+   "hasIcon": true
+  },
+  {
+   "id": 52,
+   "name": "粉紫罗兰",
+   "species": "紫罗兰",
+   "color": "粉色",
+   "grade": "C",
+   "area": "星海花种·禾夏H83区",
+   "sort": 2,
+   "icon": "/media/flowers/%E7%B4%AB%E7%BD%97%E5%85%B0/%E7%B2%89%E7%B4%AB%E7%BD%97%E5%85%B0.png?v=1791864870000",
+   "hasIcon": true
+  },
+  {
+   "id": 53,
+   "name": "青紫罗兰",
+   "species": "紫罗兰",
+   "color": "青色",
+   "grade": "C",
+   "area": "星海花种·禾夏H83区",
+   "sort": 3,
+   "icon": "/media/flowers/%E7%B4%AB%E7%BD%97%E5%85%B0/%E9%9D%92%E7%B4%AB%E7%BD%97%E5%85%B0.png?v=1791864872000",
+   "hasIcon": true
+  },
+  {
+   "id": 54,
+   "name": "嫣红紫罗兰",
+   "species": "紫罗兰",
+   "color": "红色",
+   "grade": "B",
+   "area": "星海花种·禾夏H83区",
+   "sort": 4,
+   "icon": "/media/flowers/%E7%B4%AB%E7%BD%97%E5%85%B0/%E5%AB%A3%E7%BA%A2%E7%B4%AB%E7%BD%97%E5%85%B0.png?v=1791864872000",
+   "hasIcon": true
+  },
+  {
+   "id": 55,
+   "name": "鹅黄紫罗兰",
+   "species": "紫罗兰",
+   "color": "黄色",
+   "grade": "B",
+   "area": "星海花种·禾夏H83区",
+   "sort": 5,
+   "icon": "/media/flowers/%E7%B4%AB%E7%BD%97%E5%85%B0/%E9%B9%85%E9%BB%84%E7%B4%AB%E7%BD%97%E5%85%B0.png?v=1791864872000",
+   "hasIcon": true
+  },
+  {
+   "id": 56,
+   "name": "嫣夜紫罗兰",
+   "species": "紫罗兰",
+   "color": "蓝色,紫色",
+   "grade": "A",
+   "area": "星海花种·禾夏H83区",
+   "sort": 6,
+   "icon": "/media/flowers/%E7%B4%AB%E7%BD%97%E5%85%B0/%E5%AB%A3%E5%A4%9C%E7%B4%AB%E7%BD%97%E5%85%B0.png?v=1791864872000",
+   "hasIcon": true
+  },
+  {
+   "id": 57,
+   "name": "黑绒紫罗兰",
+   "species": "紫罗兰",
+   "color": "白色,黑色",
+   "grade": "S",
+   "area": "星海花种·禾夏H83区",
+   "sort": 7,
+   "icon": "/media/flowers/%E7%B4%AB%E7%BD%97%E5%85%B0/%E9%BB%91%E7%BB%92%E7%B4%AB%E7%BD%97%E5%85%B0.png?v=1791864872000",
+   "hasIcon": true
+  },
+  {
+   "id": 58,
+   "name": "星什紫罗兰",
+   "species": "紫罗兰",
+   "color": "白色,紫色",
+   "grade": "S",
+   "area": "星海花种·禾夏H83区",
+   "sort": 8,
+   "icon": "/media/flowers/%E7%B4%AB%E7%BD%97%E5%85%B0/%E6%98%9F%E4%BB%80%E7%B4%AB%E7%BD%97%E5%85%B0.png?v=1791864872000",
+   "hasIcon": true
+  }
+ ],
+ "recipes": [
+  {
+   "id": 1,
+   "species": "百合",
+   "parent1": "黄百合",
+   "parent2": "白百合",
+   "result": "灿黄百合",
+   "grade": "B",
+   "sort": 1
+  },
+  {
+   "id": 2,
+   "species": "百合",
+   "parent1": "青百合",
+   "parent2": "青百合",
+   "result": "紫霞百合",
+   "grade": "B",
+   "sort": 2
+  },
+  {
+   "id": 3,
+   "species": "百合",
+   "parent1": "紫霞百合",
+   "parent2": "紫霞百合",
+   "result": "黑绒百合",
+   "grade": "A",
+   "sort": 3
+  },
+  {
+   "id": 27,
+   "species": "紫罗兰",
+   "parent1": "紫罗兰",
+   "parent2": "粉紫罗兰",
+   "result": "嫣红紫罗兰",
+   "grade": "B",
+   "sort": 1
+  },
+  {
+   "id": 28,
+   "species": "紫罗兰",
+   "parent1": "粉紫罗兰",
+   "parent2": "青紫罗兰",
+   "result": "鹅黄紫罗兰",
+   "grade": "B",
+   "sort": 2
+  },
+  {
+   "id": 29,
+   "species": "紫罗兰",
+   "parent1": "紫罗兰",
+   "parent2": "嫣红紫罗兰",
+   "result": "嫣夜紫罗兰",
+   "grade": "A",
+   "sort": 3
+  },
+  {
+   "id": 30,
+   "species": "紫罗兰",
+   "parent1": "嫣夜紫罗兰",
+   "parent2": "嫣夜紫罗兰",
+   "result": "黑绒紫罗兰",
+   "grade": "S",
+   "sort": 4
+  },
+  {
+   "id": 31,
+   "species": "紫罗兰",
+   "parent1": "嫣夜紫罗兰",
+   "parent2": "鹅黄紫罗兰",
+   "result": "星什紫罗兰",
+   "grade": "S",
+   "sort": 5
+  }
+ ]
+}

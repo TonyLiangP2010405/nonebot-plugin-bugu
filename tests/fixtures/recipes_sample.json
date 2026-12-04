@@ -1,0 +1,1362 @@
+{
+ "version": "test",
+ "count": 10,
+ "recipes": [
+  {
+   "number": 1,
+   "status": 1,
+   "incomplete": false,
+   "incompleteNotice": null,
+   "name": "炒鲜蔬",
+   "nameText": "炒鲜蔬",
+   "nameSpecified": true,
+   "numberText": "001",
+   "description": "用蔬菜炒制的简单料理，疲惫时吃很快就有了力气。",
+   "descriptionText": "用蔬菜炒制的简单料理，疲惫时吃很快就有了力气。",
+   "sources": [],
+   "quality": "B",
+   "theme": "b",
+   "panelColor": "#9CC2C2",
+   "type": "简单",
+   "typeSpecified": true,
+   "typeIcon": "/media/resources/type/normal.png?v=1789860688000",
+   "level": 3,
+   "levelText": "LV.3",
+   "foodTags": [
+    "炒菜",
+    "素菜"
+   ],
+   "cuisine": "通行风味",
+   "cuisineIcon": null,
+   "kitchen": {
+    "name": "煮锅",
+    "icon": "/media/resources/kitchen_appliance/zhuguo.png?v=1790326684000",
+    "specified": true
+   },
+   "strength": 40,
+   "buff": {
+    "name": "大力播洒",
+    "tier": "一阶",
+    "label": "大力播洒 一阶",
+    "icon": "/media/resources/buff/%E5%A4%A7%E5%8A%9B%E6%92%AD%E6%B4%92.png?v=1789860688000",
+    "detail": {
+     "name": "大力播洒",
+     "description": "食用后增强了力量。单次浇水或施肥，最多可覆盖附近9块田地。",
+     "effectLabel": "生效时长",
+     "effectText": "10/20秒",
+     "effectRaw": "生效时长：10/20秒。",
+     "tiers": [
+      "一阶",
+      "二阶"
+     ],
+     "tierValues": [
+      {
+       "tier": "一阶",
+       "value": "10",
+       "suffix": "秒"
+      },
+      {
+       "tier": "二阶",
+       "value": "20",
+       "suffix": "秒"
+      }
+     ]
+    }
+   },
+   "neighbor": null,
+   "isMiracle": false,
+   "miracleLabel": null,
+   "dish": "/media/resources/dishes/001.png?v=1790932036000",
+   "dishPlaceholder": false,
+   "dishTint": "#9CC2C2",
+   "ingredients": [
+    {
+     "names": [
+      "蔬菜类"
+     ],
+     "label": "蔬菜类",
+     "quality": "B",
+     "icons": [
+      "/assets/ingredients/%E8%94%AC%E8%8F%9C%E7%B1%BB.png"
+     ],
+     "note": null,
+     "placeholder": false
+    },
+    {
+     "names": [
+      "蔬菜类"
+     ],
+     "label": "蔬菜类",
+     "quality": "B",
+     "icons": [
+      "/assets/ingredients/%E8%94%AC%E8%8F%9C%E7%B1%BB.png"
+     ],
+     "note": null,
+     "placeholder": false
+    }
+   ],
+   "ingredientPlaceholder": false,
+   "search": {
+    "name": "炒鲜蔬",
+    "number": "1",
+    "ingredientTokens": [
+     "蔬菜类",
+     "蔬菜类"
+    ]
+   }
+  },
+  {
+   "number": 3,
+   "status": 1,
+   "incomplete": false,
+   "incompleteNotice": null,
+   "name": "梦幻海岸虾鱼筵",
+   "nameText": "梦幻海岸虾鱼筵",
+   "nameSpecified": true,
+   "numberText": "003",
+   "description": "满满都是丰收的食物！吃完立刻就有了干劲！",
+   "descriptionText": "满满都是丰收的食物！吃完立刻就有了干劲！",
+   "sources": [],
+   "quality": "S",
+   "theme": "s",
+   "panelColor": "#FCDB78",
+   "type": "宴客",
+   "typeSpecified": true,
+   "typeIcon": "/media/resources/type/high.png?v=1789860688000",
+   "level": 8,
+   "levelText": "LV.8",
+   "foodTags": [
+    "炒菜",
+    "荤素菜"
+   ],
+   "cuisine": "通行风味",
+   "cuisineIcon": null,
+   "kitchen": {
+    "name": "煮锅",
+    "icon": "/media/resources/kitchen_appliance/zhuguo.png?v=1790326684000",
+    "specified": true
+   },
+   "strength": 170,
+   "buff": {
+    "name": "轻盈潜行",
+    "tier": "三阶",
+    "label": "轻盈潜行 三阶",
+    "icon": "/media/resources/buff/%E8%BD%BB%E7%9B%88%E6%BD%9C%E8%A1%8C.png?v=1789860688000",
+    "detail": {
+     "name": "轻盈潜行",
+     "description": "食用后身体变得轻盈。更容易潜行，不易惊动生物，赶海和捕虫变得更容易。",
+     "effectLabel": "生效时长",
+     "effectText": "25/40/60秒",
+     "effectRaw": "生效时长：25/40/60秒。",
+     "tiers": [
+      "一阶",
+      "二阶",
+      "三阶"
+     ],
+     "tierValues": [
+      {
+       "tier": "一阶",
+       "value": "25",
+       "suffix": "秒"
+      },
+      {
+       "tier": "二阶",
+       "value": "40",
+       "suffix": "秒"
+      },
+      {
+       "tier": "三阶",
+       "value": "60",
+       "suffix": "秒"
+      }
+     ]
+    }
+   },
+   "neighbor": null,
+   "isMiracle": false,
+   "miracleLabel": null,
+   "dish": "/media/resources/dishes/003.png?v=1790932084000",
+   "dishPlaceholder": false,
+   "dishTint": "#FCDB78",
+   "ingredients": [
+    {
+     "names": [
+      "虾类"
+     ],
+     "label": "虾类",
+     "quality": "S",
+     "icons": [
+      "/assets/ingredients/%E8%99%BE%E7%B1%BB.png"
+     ],
+     "note": "注意与龙虾不是同一类食材",
+     "placeholder": false
+    },
+    {
+     "names": [
+      "鱼类"
+     ],
+     "label": "鱼类",
+     "quality": "B",
+     "icons": [
+      "/assets/ingredients/%E9%B1%BC%E7%B1%BB.png"
+     ],
+     "note": "淡水鱼、海鱼",
+     "placeholder": false
+    },
+    {
+     "names": [
+      "蔬菜类"
+     ],
+     "label": "蔬菜类",
+     "quality": "B",
+     "icons": [
+      "/assets/ingredients/%E8%94%AC%E8%8F%9C%E7%B1%BB.png"
+     ],
+     "note": null,
+     "placeholder": false
+    },
+    {
+     "names": [
+      "蘑菇"
+     ],
+     "label": "蘑菇",
+     "quality": "B",
+     "icons": [
+      "/assets/ingredients/%E8%98%91%E8%8F%87.png"
+     ],
+     "note": null,
+     "placeholder": false
+    }
+   ],
+   "ingredientPlaceholder": false,
+   "search": {
+    "name": "梦幻海岸虾鱼筵",
+    "number": "3",
+    "ingredientTokens": [
+     "虾类",
+     "鱼类",
+     "蔬菜类",
+     "蘑菇"
+    ]
+   }
+  },
+  {
+   "number": 8,
+   "status": 1,
+   "incomplete": false,
+   "incompleteNotice": null,
+   "name": "地三鲜",
+   "nameText": "地三鲜",
+   "nameSpecified": true,
+   "numberText": "008",
+   "description": "立夏“尝三鲜”真鲜。\r\n朴实无华家常菜，土生土长的咸鲜美味。\r\n三种食材搭配恰到好处，营养丰富，健康养生。",
+   "descriptionText": "立夏“尝三鲜”真鲜。\r\n朴实无华家常菜，土生土长的咸鲜美味。\r\n三种食材搭配恰到好处，营养丰富，健康养生。",
+   "sources": [],
+   "quality": "A",
+   "theme": "a",
+   "panelColor": "#C3B0CB",
+   "type": "秘制",
+   "typeSpecified": true,
+   "typeIcon": "/media/resources/type/special.png?v=1789860688000",
+   "level": null,
+   "levelText": null,
+   "foodTags": [
+    "炒菜",
+    "素菜"
+   ],
+   "cuisine": "禾夏风味",
+   "cuisineIcon": "/media/ui/galaxy/hexia.png?v=1791018482000",
+   "kitchen": {
+    "name": "煮锅",
+    "icon": "/media/resources/kitchen_appliance/zhuguo.png?v=1790326684000",
+    "specified": true
+   },
+   "strength": 80,
+   "buff": {
+    "name": "大力播洒",
+    "tier": "一阶",
+    "label": "大力播洒 一阶",
+    "icon": "/media/resources/buff/%E5%A4%A7%E5%8A%9B%E6%92%AD%E6%B4%92.png?v=1789860688000",
+    "detail": {
+     "name": "大力播洒",
+     "description": "食用后增强了力量。单次浇水或施肥，最多可覆盖附近9块田地。",
+     "effectLabel": "生效时长",
+     "effectText": "10/20秒",
+     "effectRaw": "生效时长：10/20秒。",
+     "tiers": [
+      "一阶",
+      "二阶"
+     ],
+     "tierValues": [
+      {
+       "tier": "一阶",
+       "value": "10",
+       "suffix": "秒"
+      },
+      {
+       "tier": "二阶",
+       "value": "20",
+       "suffix": "秒"
+      }
+     ]
+    }
+   },
+   "neighbor": {
+    "name": "鹤玉",
+    "icon": "/media/neighbors/avatars/%E9%B9%A4%E7%8E%89.png?v=1791138340000"
+   },
+   "isMiracle": false,
+   "miracleLabel": null,
+   "dish": "/media/resources/dishes/008.png?v=1791266446000",
+   "dishPlaceholder": false,
+   "dishTint": "#C3B0CB",
+   "ingredients": [
+    {
+     "names": [
+      "土豆"
+     ],
+     "label": "土豆",
+     "quality": "B",
+     "icons": [
+      "/assets/ingredients/%E5%9C%9F%E8%B1%86.png"
+     ],
+     "note": null,
+     "placeholder": false
+    },
+    {
+     "names": [
+      "茄子"
+     ],
+     "label": "茄子",
+     "quality": "A",
+     "icons": [
+      "/assets/ingredients/%E8%8C%84%E5%AD%90.png"
+     ],
+     "note": null,
+     "placeholder": false
+    },
+    {
+     "names": [
+      "辣椒"
+     ],
+     "label": "辣椒",
+     "quality": "B",
+     "icons": [
+      "/assets/ingredients/%E8%BE%A3%E6%A4%92.png"
+     ],
+     "note": null,
+     "placeholder": false
+    }
+   ],
+   "ingredientPlaceholder": false,
+   "search": {
+    "name": "地三鲜",
+    "number": "8",
+    "ingredientTokens": [
+     "土豆",
+     "茄子",
+     "辣椒"
+    ]
+   }
+  },
+  {
+   "number": 17,
+   "status": 1,
+   "incomplete": false,
+   "incompleteNotice": null,
+   "name": "珍稀什锦砂锅",
+   "nameText": "珍稀什锦砂锅",
+   "nameSpecified": true,
+   "numberText": "017",
+   "description": "秉承匠心的珍稀什锦砂锅，以多种珍贵食材精心煨制。",
+   "descriptionText": "秉承匠心的珍稀什锦砂锅，以多种珍贵食材精心煨制。",
+   "sources": [
+    "需在烹饪界面左下角进入“自由烹饪”以进行制作。"
+   ],
+   "quality": "A",
+   "theme": "a",
+   "panelColor": "#C3B0CB",
+   "type": "简单",
+   "typeSpecified": true,
+   "typeIcon": "/media/resources/type/normal.png?v=1789860688000",
+   "level": null,
+   "levelText": null,
+   "foodTags": [
+    "炖菜",
+    "荤素菜"
+   ],
+   "cuisine": "通行风味",
+   "cuisineIcon": null,
+   "kitchen": {
+    "name": "煮锅",
+    "icon": "/media/resources/kitchen_appliance/zhuguo.png?v=1790326684000",
+    "specified": true
+   },
+   "strength": 70,
+   "buff": null,
+   "neighbor": null,
+   "isMiracle": false,
+   "miracleLabel": null,
+   "dish": "/media/resources/dishes/017.png?v=1790931526000",
+   "dishPlaceholder": false,
+   "dishTint": "#C3B0CB",
+   "ingredients": [
+    {
+     "names": [
+      "素食",
+      "荤菜"
+     ],
+     "label": "素食/荤菜",
+     "quality": "A",
+     "icons": [
+      "/assets/ingredients/%E7%B4%A0%E9%A3%9F.png",
+      "/assets/ingredients/%E8%8D%A4%E8%8F%9C.png"
+     ],
+     "note": "素食：水果类、鲜花、谷物类、蔬菜类\n荤菜：鱼类、海鲜、肉、蛋、奶",
+     "placeholder": false
+    },
+    {
+     "names": [
+      "素食",
+      "荤菜"
+     ],
+     "label": "素食/荤菜",
+     "quality": "B",
+     "icons": [
+      "/assets/ingredients/%E7%B4%A0%E9%A3%9F.png",
+      "/assets/ingredients/%E8%8D%A4%E8%8F%9C.png"
+     ],
+     "note": "素食：水果类、鲜花、谷物类、蔬菜类\n荤菜：鱼类、海鲜、肉、蛋、奶",
+     "placeholder": false
+    }
+   ],
+   "ingredientPlaceholder": false,
+   "search": {
+    "name": "珍稀什锦砂锅",
+    "number": "17",
+    "ingredientTokens": [
+     "素食",
+     "荤菜",
+     "素食",
+     "荤菜"
+    ]
+   }
+  },
+  {
+   "number": 19,
+   "status": 1,
+   "incomplete": false,
+   "incompleteNotice": null,
+   "name": "梦幻什锦砂锅",
+   "nameText": "梦幻什锦砂锅",
+   "nameSpecified": true,
+   "numberText": "019",
+   "description": "传说级别的奇迹什锦砂锅，汇聚山海精华于一锅之中。",
+   "descriptionText": "传说级别的奇迹什锦砂锅，汇聚山海精华于一锅之中。",
+   "sources": [
+    "需在烹饪界面左下角进入“自由烹饪”以进行制作。"
+   ],
+   "quality": "S",
+   "theme": "s",
+   "panelColor": "#FCDB78",
+   "type": "简单",
+   "typeSpecified": true,
+   "typeIcon": "/media/resources/type/normal.png?v=1789860688000",
+   "level": null,
+   "levelText": null,
+   "foodTags": [
+    "炖菜",
+    "荤素菜"
+   ],
+   "cuisine": "通行风味",
+   "cuisineIcon": null,
+   "kitchen": {
+    "name": "煮锅",
+    "icon": "/media/resources/kitchen_appliance/zhuguo.png?v=1790326684000",
+    "specified": true
+   },
+   "strength": 110,
+   "buff": null,
+   "neighbor": null,
+   "isMiracle": false,
+   "miracleLabel": null,
+   "dish": "/media/resources/dishes/019.png?v=1790931526000",
+   "dishPlaceholder": false,
+   "dishTint": "#FCDB78",
+   "ingredients": [
+    {
+     "names": [
+      "素食",
+      "荤菜"
+     ],
+     "label": "素食/荤菜",
+     "quality": "S",
+     "icons": [
+      "/assets/ingredients/%E7%B4%A0%E9%A3%9F.png",
+      "/assets/ingredients/%E8%8D%A4%E8%8F%9C.png"
+     ],
+     "note": "素食：水果类、鲜花、谷物类、蔬菜类\n荤菜：鱼类、海鲜、肉、蛋、奶",
+     "placeholder": false
+    },
+    {
+     "names": [
+      "素食",
+      "荤菜"
+     ],
+     "label": "素食/荤菜",
+     "quality": "B",
+     "icons": [
+      "/assets/ingredients/%E7%B4%A0%E9%A3%9F.png",
+      "/assets/ingredients/%E8%8D%A4%E8%8F%9C.png"
+     ],
+     "note": "素食：水果类、鲜花、谷物类、蔬菜类\n荤菜：鱼类、海鲜、肉、蛋、奶",
+     "placeholder": false
+    }
+   ],
+   "ingredientPlaceholder": false,
+   "search": {
+    "name": "梦幻什锦砂锅",
+    "number": "19",
+    "ingredientTokens": [
+     "素食",
+     "荤菜",
+     "素食",
+     "荤菜"
+    ]
+   }
+  },
+  {
+   "number": 47,
+   "status": 1,
+   "incomplete": false,
+   "incompleteNotice": null,
+   "name": "竹香苹果冰",
+   "nameText": "竹香苹果冰",
+   "nameSpecified": true,
+   "numberText": "047",
+   "description": "云果最爱的苹果九九八十一种吃法，之一！",
+   "descriptionText": "云果最爱的苹果九九八十一种吃法，之一！",
+   "sources": [],
+   "quality": "A",
+   "theme": "a",
+   "panelColor": "#C3B0CB",
+   "type": "秘制",
+   "typeSpecified": true,
+   "typeIcon": "/media/resources/type/special.png?v=1789860688000",
+   "level": null,
+   "levelText": null,
+   "foodTags": [
+    "甜点"
+   ],
+   "cuisine": "禾夏风味",
+   "cuisineIcon": "/media/ui/galaxy/hexia.png?v=1791018482000",
+   "kitchen": {
+    "name": "煮锅",
+    "icon": "/media/resources/kitchen_appliance/zhuguo.png?v=1790326684000",
+    "specified": true
+   },
+   "strength": 60,
+   "buff": {
+    "name": "大力敲伐",
+    "tier": "一阶",
+    "label": "大力敲伐 一阶",
+    "icon": "/media/resources/buff/%E5%A4%A7%E5%8A%9B%E6%95%B2%E4%BC%90.png?v=1789860688000",
+    "detail": {
+     "name": "大力敲伐",
+     "description": "食用后增强了力量。单次伐木或挖矿，即可使当前树木或矿石立即掉落全部产物。",
+     "effectLabel": null,
+     "effectText": "6/15次内有效",
+     "effectRaw": "6/15次内有效。",
+     "tiers": [
+      "一阶",
+      "三阶"
+     ],
+     "tierValues": [
+      {
+       "tier": "一阶",
+       "value": "6",
+       "suffix": "次内有效"
+      },
+      {
+       "tier": "三阶",
+       "value": "15",
+       "suffix": "次内有效"
+      }
+     ]
+    }
+   },
+   "neighbor": {
+    "name": "云果",
+    "icon": "/media/neighbors/avatars/%E4%BA%91%E6%9E%9C.png?v=1791138110000"
+   },
+   "isMiracle": false,
+   "miracleLabel": null,
+   "dish": "/media/resources/dishes/047.png?v=1790935138000",
+   "dishPlaceholder": false,
+   "dishTint": "#C3B0CB",
+   "ingredients": [
+    {
+     "names": [
+      "竹笋"
+     ],
+     "label": "竹笋",
+     "quality": "B",
+     "icons": [
+      "/assets/ingredients/%E7%AB%B9%E7%AC%8B.png"
+     ],
+     "note": null,
+     "placeholder": false
+    },
+    {
+     "names": [
+      "水果类"
+     ],
+     "label": "水果类",
+     "quality": "A",
+     "icons": [
+      "/assets/ingredients/%E6%B0%B4%E6%9E%9C%E7%B1%BB.png"
+     ],
+     "note": null,
+     "placeholder": false
+    }
+   ],
+   "ingredientPlaceholder": false,
+   "search": {
+    "name": "竹香苹果冰",
+    "number": "47",
+    "ingredientTokens": [
+     "竹笋",
+     "水果类"
+    ]
+   }
+  },
+  {
+   "number": 49,
+   "status": 0,
+   "incomplete": true,
+   "incompleteNotice": "该菜谱的更多细节有待完善，欢迎联系网站作者反馈！",
+   "name": null,
+   "nameText": "？？？",
+   "nameSpecified": false,
+   "numberText": "049",
+   "description": null,
+   "descriptionText": "暂无描述。",
+   "sources": [],
+   "quality": null,
+   "theme": "b",
+   "panelColor": "#9CC2C2",
+   "type": null,
+   "typeSpecified": false,
+   "typeIcon": null,
+   "level": null,
+   "levelText": null,
+   "foodTags": [],
+   "cuisine": null,
+   "cuisineIcon": null,
+   "kitchen": {
+    "name": "？？？",
+    "icon": "/media/ui/question_mark.png?v=1789860680000",
+    "specified": false,
+    "tint": "#FEF9D9"
+   },
+   "strength": null,
+   "buff": null,
+   "neighbor": null,
+   "isMiracle": false,
+   "miracleLabel": null,
+   "dish": null,
+   "dishPlaceholder": true,
+   "dishTint": "#9CC2C2",
+   "ingredients": [
+    {
+     "names": [
+      "？？？"
+     ],
+     "label": "？？？",
+     "quality": "B",
+     "icons": [
+      "/media/ui/question_mark.png?v=1789860680000"
+     ],
+     "note": null,
+     "placeholder": true
+    }
+   ],
+   "ingredientPlaceholder": true,
+   "search": {
+    "name": "",
+    "number": "49",
+    "ingredientTokens": []
+   }
+  },
+  {
+   "number": 78,
+   "status": 1,
+   "incomplete": false,
+   "incompleteNotice": null,
+   "name": "禾夏果米酿",
+   "nameText": "禾夏果米酿",
+   "nameSpecified": true,
+   "numberText": "078",
+   "description": "禾夏特色的甜糯米酿，喝完只想……卧于田野，听稻乡合鸣。",
+   "descriptionText": "禾夏特色的甜糯米酿，喝完只想……卧于田野，听稻乡合鸣。",
+   "sources": [],
+   "quality": "B",
+   "theme": "b",
+   "panelColor": "#9CC2C2",
+   "type": "招牌",
+   "typeSpecified": true,
+   "typeIcon": "/media/resources/type/medium.png?v=1789860688000",
+   "level": 6,
+   "levelText": "LV.6",
+   "foodTags": [
+    "饮品"
+   ],
+   "cuisine": "禾夏风味",
+   "cuisineIcon": "/media/ui/galaxy/hexia.png?v=1791018482000",
+   "kitchen": {
+    "name": "榨汁机",
+    "icon": "/media/resources/kitchen_appliance/zhazhiji.png?v=1790326682000",
+    "specified": true
+   },
+   "strength": 50,
+   "buff": null,
+   "neighbor": null,
+   "isMiracle": false,
+   "miracleLabel": null,
+   "dish": "/media/resources/dishes/078.png?v=1790947336000",
+   "dishPlaceholder": false,
+   "dishTint": "#9CC2C2",
+   "ingredients": [
+    {
+     "names": [
+      "稻米"
+     ],
+     "label": "稻米",
+     "quality": "B",
+     "icons": [
+      "/assets/ingredients/%E7%A8%BB%E7%B1%B3.png"
+     ],
+     "note": "水稻",
+     "placeholder": false
+    },
+    {
+     "names": [
+      "苹果"
+     ],
+     "label": "苹果",
+     "quality": "B",
+     "icons": [
+      "/assets/ingredients/%E8%8B%B9%E6%9E%9C.png"
+     ],
+     "note": null,
+     "placeholder": false
+    },
+    {
+     "names": [
+      "李子"
+     ],
+     "label": "李子",
+     "quality": "B",
+     "icons": [
+      "/assets/ingredients/%E6%9D%8E%E5%AD%90.png"
+     ],
+     "note": null,
+     "placeholder": false
+    }
+   ],
+   "ingredientPlaceholder": false,
+   "search": {
+    "name": "禾夏果米酿",
+    "number": "78",
+    "ingredientTokens": [
+     "稻米",
+     "苹果",
+     "李子"
+    ]
+   }
+  },
+  {
+   "number": 98,
+   "status": 1,
+   "incomplete": false,
+   "incompleteNotice": null,
+   "name": "外婆菜饭",
+   "nameText": "外婆菜饭",
+   "nameSpecified": true,
+   "numberText": "098",
+   "description": "把食材和米饭乱炖在一起，焖出一锅喷香的米饭。",
+   "descriptionText": "把食材和米饭乱炖在一起，焖出一锅喷香的米饭。",
+   "sources": [],
+   "quality": "S",
+   "theme": "s",
+   "panelColor": "#FCDB78",
+   "type": "宴客",
+   "typeSpecified": true,
+   "typeIcon": "/media/resources/type/high.png?v=1789860688000",
+   "level": 8,
+   "levelText": "LV.8",
+   "foodTags": [
+    "主食",
+    "素菜"
+   ],
+   "cuisine": "禾夏风味",
+   "cuisineIcon": "/media/ui/galaxy/hexia.png?v=1791018482000",
+   "kitchen": {
+    "name": "煮锅",
+    "icon": "/media/resources/kitchen_appliance/zhuguo.png?v=1790326684000",
+    "specified": true
+   },
+   "strength": 160,
+   "buff": {
+    "name": "快速翻土",
+    "tier": "三阶",
+    "label": "快速翻土 三阶",
+    "icon": "/media/resources/buff/%E5%BF%AB%E9%80%9F%E7%BF%BB%E5%9C%9F.png?v=1789860688000",
+    "detail": {
+     "name": "快速翻土",
+     "description": "食用后增强了力量。开垦田地或移植时的速度提升。",
+     "effectLabel": "生效时长",
+     "effectText": "40/70/100秒",
+     "effectRaw": "生效时长：40/70/100秒。",
+     "tiers": [
+      "一阶",
+      "二阶",
+      "三阶"
+     ],
+     "tierValues": [
+      {
+       "tier": "一阶",
+       "value": "40",
+       "suffix": "秒"
+      },
+      {
+       "tier": "二阶",
+       "value": "70",
+       "suffix": "秒"
+      },
+      {
+       "tier": "三阶",
+       "value": "100",
+       "suffix": "秒"
+      }
+     ]
+    }
+   },
+   "neighbor": null,
+   "isMiracle": false,
+   "miracleLabel": null,
+   "dish": "/media/resources/dishes/098.png?v=1790948326000",
+   "dishPlaceholder": false,
+   "dishTint": "#FCDB78",
+   "ingredients": [
+    {
+     "names": [
+      "胡萝卜"
+     ],
+     "label": "胡萝卜",
+     "quality": "B",
+     "icons": [
+      "/assets/ingredients/%E8%83%A1%E8%90%9D%E5%8D%9C.png"
+     ],
+     "note": null,
+     "placeholder": false
+    },
+    {
+     "names": [
+      "番茄"
+     ],
+     "label": "番茄",
+     "quality": "B",
+     "icons": [
+      "/assets/ingredients/%E7%95%AA%E8%8C%84.png"
+     ],
+     "note": null,
+     "placeholder": false
+    },
+    {
+     "names": [
+      "卷心菜"
+     ],
+     "label": "卷心菜",
+     "quality": "B",
+     "icons": [
+      "/assets/ingredients/%E5%8D%B7%E5%BF%83%E8%8F%9C.png"
+     ],
+     "note": null,
+     "placeholder": false
+    },
+    {
+     "names": [
+      "谷物类"
+     ],
+     "label": "谷物类",
+     "quality": "S",
+     "icons": [
+      "/assets/ingredients/%E8%B0%B7%E7%89%A9%E7%B1%BB.png"
+     ],
+     "note": "小麦、稻米、玉米",
+     "placeholder": false
+    }
+   ],
+   "ingredientPlaceholder": false,
+   "search": {
+    "name": "外婆菜饭",
+    "number": "98",
+    "ingredientTokens": [
+     "胡萝卜",
+     "番茄",
+     "卷心菜",
+     "谷物类"
+    ]
+   }
+  },
+  {
+   "number": 114,
+   "status": 1,
+   "incomplete": false,
+   "incompleteNotice": null,
+   "name": "奇迹盛宴大锅炖",
+   "nameText": "奇迹盛宴大锅炖",
+   "nameSpecified": true,
+   "numberText": "114",
+   "description": "高端的食材，奇迹的烹饪，巨大的美味！\r\n丸子、蔬菜、炖肉块——就是地道大锅炖，\r\n爱吃什么尽管挑，锅里都是热乎的。",
+   "descriptionText": "高端的食材，奇迹的烹饪，巨大的美味！\r\n丸子、蔬菜、炖肉块——就是地道大锅炖，\r\n爱吃什么尽管挑，锅里都是热乎的。",
+   "sources": [
+    "由炖菜类型的蓝色、紫色料理完美烹饪时突变获得。"
+   ],
+   "quality": "S",
+   "theme": "s",
+   "panelColor": "#FCDB78",
+   "type": "奇迹盛宴",
+   "typeSpecified": true,
+   "typeIcon": null,
+   "level": null,
+   "levelText": null,
+   "foodTags": [
+    "炖菜"
+   ],
+   "cuisine": "通行风味",
+   "cuisineIcon": null,
+   "kitchen": null,
+   "strength": 180,
+   "buff": null,
+   "neighbor": null,
+   "isMiracle": true,
+   "miracleLabel": "奇迹盛宴",
+   "dish": "/media/resources/dishes/114.png?v=1790949832000",
+   "dishPlaceholder": false,
+   "dishTint": "#FCDB78",
+   "ingredients": [],
+   "ingredientPlaceholder": false,
+   "search": {
+    "name": "奇迹盛宴大锅炖",
+    "number": "114",
+    "ingredientTokens": []
+   }
+  }
+ ],
+ "filters": {
+  "type": [
+   {
+    "value": "简单",
+    "count": 46,
+    "icon": "/media/resources/type/normal.png?v=1789860688000"
+   },
+   {
+    "value": "招牌",
+    "count": 33,
+    "icon": "/media/resources/type/medium.png?v=1789860688000"
+   },
+   {
+    "value": "宴客",
+    "count": 14,
+    "icon": "/media/resources/type/high.png?v=1789860688000"
+   },
+   {
+    "value": "秘制",
+    "count": 11,
+    "icon": "/media/resources/type/special.png?v=1789860688000"
+   },
+   {
+    "value": "奇迹盛宴",
+    "count": 8,
+    "icon": null
+   }
+  ],
+  "kitchen": [
+   {
+    "value": "煮锅",
+    "count": 58,
+    "icon": "/media/resources/kitchen_appliance/zhuguo.png?v=1790326684000"
+   },
+   {
+    "value": "烤箱",
+    "count": 31,
+    "icon": "/media/resources/kitchen_appliance/kaoxiang.png?v=1790330336000"
+   },
+   {
+    "value": "榨汁机",
+    "count": 15,
+    "icon": "/media/resources/kitchen_appliance/zhazhiji.png?v=1790326682000"
+   }
+  ],
+  "buff": [
+   {
+    "value": "快速翻土",
+    "count": 15,
+    "icon": "/media/resources/buff/%E5%BF%AB%E9%80%9F%E7%BF%BB%E5%9C%9F.png?v=1789860688000"
+   },
+   {
+    "value": "钓鱼之力",
+    "count": 11,
+    "icon": "/media/resources/buff/%E9%92%93%E9%B1%BC%E4%B9%8B%E5%8A%9B.png?v=1789860688000"
+   },
+   {
+    "value": "轻盈潜行",
+    "count": 9,
+    "icon": "/media/resources/buff/%E8%BD%BB%E7%9B%88%E6%BD%9C%E8%A1%8C.png?v=1789860688000"
+   },
+   {
+    "value": "大力播洒",
+    "count": 11,
+    "icon": "/media/resources/buff/%E5%A4%A7%E5%8A%9B%E6%92%AD%E6%B4%92.png?v=1789860688000"
+   },
+   {
+    "value": "大力敲伐",
+    "count": 10,
+    "icon": "/media/resources/buff/%E5%A4%A7%E5%8A%9B%E6%95%B2%E4%BC%90.png?v=1789860688000"
+   }
+  ],
+  "foodTag": [
+   {
+    "value": "荤素菜",
+    "count": 35,
+    "icon": null
+   },
+   {
+    "value": "素菜",
+    "count": 24,
+    "icon": null
+   },
+   {
+    "value": "荤菜",
+    "count": 12,
+    "icon": null
+   },
+   {
+    "value": "主食",
+    "count": 26,
+    "icon": null
+   },
+   {
+    "value": "炒菜",
+    "count": 9,
+    "icon": null
+   },
+   {
+    "value": "炖菜",
+    "count": 14,
+    "icon": null
+   },
+   {
+    "value": "汤羹",
+    "count": 10,
+    "icon": null
+   },
+   {
+    "value": "烧烤",
+    "count": 15,
+    "icon": null
+   },
+   {
+    "value": "炸物",
+    "count": 4,
+    "icon": null
+   },
+   {
+    "value": "饮品",
+    "count": 19,
+    "icon": null
+   },
+   {
+    "value": "甜点",
+    "count": 15,
+    "icon": null
+   }
+  ],
+  "quality": [
+   {
+    "value": "S",
+    "count": 24,
+    "icon": null
+   },
+   {
+    "value": "A",
+    "count": 43,
+    "icon": null
+   },
+   {
+    "value": "B",
+    "count": 45,
+    "icon": null
+   }
+  ],
+  "cuisine": [
+   {
+    "value": "禾夏风味",
+    "count": 24,
+    "icon": "/media/ui/galaxy/hexia.png?v=1791018482000"
+   },
+   {
+    "value": "诺森风味",
+    "count": 2,
+    "icon": "/media/ui/galaxy/norvan.png?v=1791018328000"
+   },
+   {
+    "value": "塔法风味",
+    "count": 15,
+    "icon": "/media/ui/galaxy/taffeh.png?v=1791018444000"
+   },
+   {
+    "value": "通行风味",
+    "count": 71,
+    "icon": null
+   }
+  ]
+ },
+ "reference": {
+  "ingredientNotes": {
+   "素食": "水果类、鲜花、谷物类、蔬菜类",
+   "水果类": null,
+   "红色水果": "苹果、草莓、火龙果",
+   "黄色水果": "菠萝、芒果、仙人掌果",
+   "绿色水果": "甜瓜",
+   "草莓": null,
+   "苹果": null,
+   "菠萝": null,
+   "芒果": null,
+   "仙人掌果": null,
+   "甜瓜": null,
+   "牛油果": null,
+   "李子": null,
+   "蓝莓": null,
+   "鲜花": null,
+   "谷物类": "小麦、稻米、玉米",
+   "小麦": null,
+   "稻米": "水稻",
+   "玉米": null,
+   "蔬菜类": null,
+   "绿色蔬菜": "黄瓜、卷心菜",
+   "红色蔬菜": "番茄、辣椒",
+   "黄色蔬菜": "土豆、大蒜",
+   "番茄": null,
+   "辣椒": null,
+   "竹笋": null,
+   "蘑菇": null,
+   "胡萝卜": null,
+   "大蒜": null,
+   "土豆": null,
+   "黄瓜": null,
+   "卷心菜": null,
+   "茄子": null,
+   "荤菜": "鱼类、海鲜、肉、蛋、奶",
+   "鱼类": "淡水鱼、海鱼",
+   "淡水鱼": null,
+   "海鱼": null,
+   "海鲜": "虾类、龙虾、蟹类、贝类、海胆",
+   "虾类": "注意与龙虾不是同一类食材",
+   "龙虾": "注意与虾类不是同一类食材",
+   "蟹类": null,
+   "贝类": null,
+   "海胆": null,
+   "肉": null,
+   "蛋": null,
+   "奶": null
+  },
+  "buffs": {
+   "钓鱼之力": {
+    "name": "钓鱼之力",
+    "description": "食用后掌握了钓鱼的技巧。钓取更难的河鱼时，更易咬钩。钓取更难的海鱼时，更易拉回钓竿。",
+    "effectLabel": "生效时长",
+    "effectText": "25/40/60秒",
+    "effectRaw": "生效时长：25/40/60秒。",
+    "tiers": [
+     "一阶",
+     "二阶",
+     "三阶"
+    ],
+    "tierValues": [
+     {
+      "tier": "一阶",
+      "value": "25",
+      "suffix": "秒"
+     },
+     {
+      "tier": "二阶",
+      "value": "40",
+      "suffix": "秒"
+     },
+     {
+      "tier": "三阶",
+      "value": "60",
+      "suffix": "秒"
+     }
+    ]
+   },
+   "大力敲伐": {
+    "name": "大力敲伐",
+    "description": "食用后增强了力量。单次伐木或挖矿，即可使当前树木或矿石立即掉落全部产物。",
+    "effectLabel": null,
+    "effectText": "6/15次内有效",
+    "effectRaw": "6/15次内有效。",
+    "tiers": [
+     "一阶",
+     "三阶"
+    ],
+    "tierValues": [
+     {
+      "tier": "一阶",
+      "value": "6",
+      "suffix": "次内有效"
+     },
+     {
+      "tier": "三阶",
+      "value": "15",
+      "suffix": "次内有效"
+     }
+    ]
+   },
+   "大力播洒": {
+    "name": "大力播洒",
+    "description": "食用后增强了力量。单次浇水或施肥，最多可覆盖附近9块田地。",
+    "effectLabel": "生效时长",
+    "effectText": "10/20秒",
+    "effectRaw": "生效时长：10/20秒。",
+    "tiers": [
+     "一阶",
+     "二阶"
+    ],
+    "tierValues": [
+     {
+      "tier": "一阶",
+      "value": "10",
+      "suffix": "秒"
+     },
+     {
+      "tier": "二阶",
+      "value": "20",
+      "suffix": "秒"
+     }
+    ]
+   },
+   "快速翻土": {
+    "name": "快速翻土",
+    "description": "食用后增强了力量。开垦田地或移植时的速度提升。",
+    "effectLabel": "生效时长",
+    "effectText": "40/70/100秒",
+    "effectRaw": "生效时长：40/70/100秒。",
+    "tiers": [
+     "一阶",
+     "二阶",
+     "三阶"
+    ],
+    "tierValues": [
+     {
+      "tier": "一阶",
+      "value": "40",
+      "suffix": "秒"
+     },
+     {
+      "tier": "二阶",
+      "value": "70",
+      "suffix": "秒"
+     },
+     {
+      "tier": "三阶",
+      "value": "100",
+      "suffix": "秒"
+     }
+    ]
+   },
+   "轻盈潜行": {
+    "name": "轻盈潜行",
+    "description": "食用后身体变得轻盈。更容易潜行，不易惊动生物，赶海和捕虫变得更容易。",
+    "effectLabel": "生效时长",
+    "effectText": "25/40/60秒",
+    "effectRaw": "生效时长：25/40/60秒。",
+    "tiers": [
+     "一阶",
+     "二阶",
+     "三阶"
+    ],
+    "tierValues": [
+     {
+      "tier": "一阶",
+      "value": "25",
+      "suffix": "秒"
+     },
+     {
+      "tier": "二阶",
+      "value": "40",
+      "suffix": "秒"
+     },
+     {
+      "tier": "三阶",
+      "value": "60",
+      "suffix": "秒"
+     }
+    ]
+   }
+  },
+  "qualityColors": {
+   "ingredient": {
+    "B": "#4E4136",
+    "A": "#9C85A2",
+    "S": "#C69E39"
+   },
+   "typeIcon": {
+    "selected": {
+     "icon": "#5B4832",
+     "bg": "#F4C85E"
+    },
+    "unselected": {
+     "icon": "#FFFAD9",
+     "bg": "#A56633"
+    }
+   }
+  },
+  "searchAliases": {
+   "水果": "水果类",
+   "谷物": "谷物类",
+   "水稻": "稻米",
+   "蔬菜": "蔬菜类",
+   "萝卜": "胡萝卜",
+   "河鱼": "淡水鱼",
+   "竹子": "竹笋"
+  }
+ },
+ "design": {
+  "placeholder": {
+   "NAME": "？？？",
+   "NUMBER": "???",
+   "DESCRIPTION": "暂无描述。",
+   "UNKNOWN": "？？？",
+   "INCOMPLETE_NOTICE": "该菜谱的更多细节有待完善，欢迎联系网站作者反馈！",
+   "CREAM": "#FEF9D9"
+  },
+  "assets": {
+   "question": "/media/ui/question_mark.png?v=1789860680000",
+   "pin": "/media/ui/pin.png?v=1791301172000",
+   "qualityFrame": {
+    "S": "/media/resources/recipe_quality/S.png?v=1791014756000",
+    "A": "/media/resources/recipe_quality/A.png?v=1790769618000",
+    "B": "/media/resources/recipe_quality/B.png?v=1791014752000"
+   },
+   "qualityFrameNoBorder": {
+    "S": "/media/resources/recipe_quality-no_border/S.png?v=1791014994000",
+    "A": "/media/resources/recipe_quality-no_border/A.png?v=1791015050000",
+    "B": "/media/resources/recipe_quality-no_border/B.png?v=1791015024000"
+   }
+  }
+ }
+}

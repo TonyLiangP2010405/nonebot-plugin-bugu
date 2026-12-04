@@ -1,12 +1,14 @@
 """布谷工具箱接口客户端：拉数据、下图片、做缓存。
 
-设计要点：
+四个模块共用一套连接池和磁盘图片缓存：
 
-* **数据**放内存，按 ``bugu_data_cache_ttl`` 过期；并发请求共用一把锁，
-  避免多个群同时触发时把站点打一遍。
-* **图片**落磁盘（底图 / 点位头图 / 物种图标几百 KB），按 URL 的 sha1 命名，
-  同一个 URL 只下一次；文件按 ``bugu_image_cache_ttl`` 过期。
-* 所有网络异常都收敛成 :class:`BuguError`，带上可以直接发给用户的中文说明。
+* ``/api/bootstrap``  → 菜谱
+* ``/api/starsea``    → 星海地图
+* ``/api/neighbors``  → 友邻备忘
+* ``/api/flowers``    → 鲜花培育
+
+数据按 ``bugu_data_cache_ttl`` 缓存在内存；图片按 URL 的 sha1 落盘。
+所有网络异常收敛成 :class:`BuguError`，带可以直接发给用户的中文说明。
 """
 
 from __future__ import annotations
@@ -16,15 +18,18 @@ import hashlib
 import json
 import time
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Callable, Dict, Optional, Tuple
 
 import httpx
 
-from .models import StarSeaData, parse_starsea
+from .features.flowers.data import FlowerBook, parse_flowers
+from .features.neighbors.data import NeighborBook, parse_neighbors
+from .features.recipes.data import RecipeBook, parse_recipes
+from .features.starsea.data import StarSeaData, parse_starsea
 
 DEFAULT_USER_AGENT = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
-    "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 nonebot-plugin-bugu-starsea"
+    "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 nonebot-plugin-bugu"
 )
 
 
@@ -47,8 +52,7 @@ class ImageCache:
     def path_for(self, url: str) -> Path:
         digest = hashlib.sha1(url.encode("utf-8")).hexdigest()
         suffix = ".png"
-        path_part = url.split("?", 1)[0]
-        raw_suffix = Path(path_part).suffix.lower()
+        raw_suffix = Path(url.split("?", 1)[0]).suffix.lower()
         if raw_suffix in {".png", ".jpg", ".jpeg", ".webp", ".gif"}:
             suffix = raw_suffix
         return self.root / digest[:2] / f"{digest}{suffix}"
@@ -92,8 +96,8 @@ class ImageCache:
         return removed
 
 
-class StarSeaClient:
-    """星海数据 + 图片的统一入口。"""
+class BuguClient:
+    """四个模块的数据 + 图片统一入口。"""
 
     def __init__(
         self,
@@ -113,21 +117,18 @@ class StarSeaClient:
         self.transport = transport
 
         self._client: Optional[httpx.AsyncClient] = None
-        # 锁要等第一次 await 时再建：Python 3.9 的 asyncio.Lock 会在构造时绑事件循环，
-        # 万一客户端是在没有运行循环的环境里创建的就容易踩「另一个循环」的坑。
-        self._data_lock: Optional[asyncio.Lock] = None
-        self._image_lock_guard: Optional[asyncio.Lock] = None
-        self._data: Optional[StarSeaData] = None
-        self._data_at: float = 0.0
-        self._image_locks: Dict[str, asyncio.Lock] = {}
+        # 锁惰性创建：Python 3.9 的 asyncio.Lock 构造时会绑事件循环，
+        # 客户端如果在没有运行循环时被创建就麻烦了。
+        self._locks: Dict[str, asyncio.Lock] = {}
+        self._cache: Dict[str, Tuple[float, Any]] = {}
 
     # ------------------------------------------------------------ 生命周期
 
-    def _lock(self, name: str) -> asyncio.Lock:
-        lock = getattr(self, name)
+    def _lock(self, key: str) -> asyncio.Lock:
+        lock = self._locks.get(key)
         if lock is None:
             lock = asyncio.Lock()
-            setattr(self, name, lock)
+            self._locks[key] = lock
         return lock
 
     def _http(self) -> httpx.AsyncClient:
@@ -148,6 +149,9 @@ class StarSeaClient:
         if self._client is not None and not self._client.is_closed:
             await self._client.aclose()
         self._client = None
+
+    def clear_image_cache(self) -> int:
+        return self.image_cache.clear() if self.image_cache is not None else 0
 
     # ---------------------------------------------------------------- 请求
 
@@ -172,8 +176,7 @@ class StarSeaClient:
         raise BuguError("连不上布谷工具箱（网络超时或站点不可达）", detail=str(last_error or ""))
 
     async def _get_json(self, path: str) -> Any:
-        url = f"{self.api_base}{path}"
-        raw = await self._get_bytes(url)
+        raw = await self._get_bytes(f"{self.api_base}{path}")
         try:
             payload = json.loads(raw.decode("utf-8", errors="replace"))
         except (ValueError, UnicodeDecodeError) as exc:
@@ -182,39 +185,65 @@ class StarSeaClient:
             raise BuguError(f"布谷工具箱提示：{payload['error']}")
         return payload
 
-    # ---------------------------------------------------------------- 数据
-
-    async def get_data(self, *, force: bool = False) -> StarSeaData:
-        """取星海数据（带内存缓存）。"""
+    async def _cached(
+        self,
+        key: str,
+        path: str,
+        parser: Callable[[Dict[str, Any], str], Any],
+        *,
+        force: bool = False,
+    ) -> Any:
         now = time.monotonic()
-        if not force and self._data is not None and now - self._data_at < self.data_ttl:
-            return self._data
+        entry = self._cache.get(key)
+        if not force and entry is not None and now - entry[0] < self.data_ttl:
+            return entry[1]
 
-        async with self._lock("_data_lock"):
+        async with self._lock(f"data:{key}"):
+            entry = self._cache.get(key)
             now = time.monotonic()
-            if not force and self._data is not None and now - self._data_at < self.data_ttl:
-                return self._data
-            payload = await self._get_json("/api/starsea")
+            if not force and entry is not None and now - entry[0] < self.data_ttl:
+                return entry[1]
+            payload = await self._get_json(path)
             try:
-                data = parse_starsea(payload, self.api_base)
+                value = parser(payload, self.api_base)
             except ValueError as exc:
                 raise BuguError(f"布谷工具箱的数据解析失败：{exc}") from exc
-            data.fetched_at = time.time()
-            self._data = data
-            self._data_at = time.monotonic()
-            return data
+            self._cache[key] = (time.monotonic(), value)
+            return value
+
+    # ---------------------------------------------------------------- 数据
+
+    async def get_starsea(self, *, force: bool = False) -> StarSeaData:
+        return await self._cached("starsea", "/api/starsea", parse_starsea, force=force)
+
+    async def get_recipes(self, *, force: bool = False) -> RecipeBook:
+        return await self._cached("recipes", "/api/bootstrap", parse_recipes, force=force)
+
+    async def get_neighbors(self, *, force: bool = False) -> NeighborBook:
+        return await self._cached("neighbors", "/api/neighbors", parse_neighbors, force=force)
+
+    async def get_flowers(self, *, force: bool = False) -> FlowerBook:
+        return await self._cached("flowers", "/api/flowers", parse_flowers, force=force)
+
+    async def preload_all(self, *, force: bool = False) -> Dict[str, Any]:
+        """一次把四套数据都拉一遍（超管刷新用）。"""
+        stars, recipes, neighbors, flowers = await asyncio.gather(
+            self.get_starsea(force=force),
+            self.get_recipes(force=force),
+            self.get_neighbors(force=force),
+            self.get_flowers(force=force),
+        )
+        return {
+            "starsea": stars,
+            "recipes": recipes,
+            "neighbors": neighbors,
+            "flowers": flowers,
+        }
 
     # ---------------------------------------------------------------- 图片
 
-    def _lock_for(self, url: str) -> asyncio.Lock:
-        lock = self._image_locks.get(url)
-        if lock is None:
-            lock = asyncio.Lock()
-            self._image_locks[url] = lock
-        return lock
-
     async def get_image(self, url: str) -> Optional[bytes]:
-        """取一张图片，优先走磁盘缓存；失败返回 ``None``（渲染端会画占位）。"""
+        """取一张图片，优先磁盘缓存；失败返回 ``None``（渲染端会画占位）。"""
         if not url:
             return None
         cache = self.image_cache
@@ -223,9 +252,7 @@ class StarSeaClient:
             if cached is not None:
                 return cached
 
-        async with self._lock("_image_lock_guard"):
-            lock = self._lock_for(url)
-        async with lock:
+        async with self._lock(f"image:{url}"):
             if cache is not None:
                 cached = cache.read(url)
                 if cached is not None:
@@ -242,14 +269,14 @@ class StarSeaClient:
 
     async def get_images(self, urls, *, concurrency: int = 8) -> Dict[str, Optional[bytes]]:
         """并发下载一组图片（``{url: bytes|None}``）。"""
-        unique = [u for u in dict.fromkeys(urls) if u]
+        unique = [url for url in dict.fromkeys(urls) if url]
         if not unique:
             return {}
         semaphore = asyncio.Semaphore(max(1, concurrency))
 
-        async def worker(url: str) -> tuple[str, Optional[bytes]]:
+        async def worker(url: str) -> Tuple[str, Optional[bytes]]:
             async with semaphore:
                 return url, await self.get_image(url)
 
-        results = await asyncio.gather(*(worker(u) for u in unique))
+        results = await asyncio.gather(*(worker(url) for url in unique))
         return dict(results)

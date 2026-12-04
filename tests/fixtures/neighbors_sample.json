@@ -1,0 +1,332 @@
+{
+ "neighbors": [
+  {
+   "name": "云果",
+   "portrait": "/media/neighbors/portraits/%E4%BA%91%E6%9E%9C.png?v=1791138318000",
+   "avatar": "/media/neighbors/avatars/%E4%BA%91%E6%9E%9C.png?v=1791138110000",
+   "profile": {
+    "origin": "禾夏",
+    "originIcon": "/media/ui/galaxy/hexia.png?v=1791018482000",
+    "birthday": "9月19日",
+    "job": "种植家",
+    "introTitle": "粒粒皆辛苦，蔬果配五谷",
+    "introText": "云果趴在田地里，认真检查蔬果作物们，喝饱水了嘛、吃肥料了嘛、被虫咬了嘛？要好好长大结果，让大家吃得丰富多彩。\r\n吓、吓一跳……胆小腼腆的云果又被突然出现的人，吓得双手举高高，害羞到冒烟。",
+    "likes": [
+     {
+      "name": "外婆菜饭",
+      "icon": "/assets/items/%E5%A4%96%E5%A9%86%E8%8F%9C%E9%A5%AD.png",
+      "detail": "外婆菜饭就是把各种蔬菜，\r\n和香糯的大米，加些些酱油、猪油，\r\n一起炒炒焖焖，能量满满的好吃。",
+      "ability": null,
+      "abilityText": null
+     },
+     {
+      "name": "竹香苹果冰",
+      "icon": "/assets/items/%E7%AB%B9%E9%A6%99%E8%8B%B9%E6%9E%9C%E5%86%B0.png",
+      "detail": "竹香苹果冰是我会做的东西里，\r\n绝对不会做砸的一个~！\r\n苹果的甜，竹叶的香，最佳配比。",
+      "ability": null,
+      "abilityText": null
+     },
+     {
+      "name": "苹果",
+      "icon": "/assets/items/%E8%8B%B9%E6%9E%9C.png",
+      "detail": "苹果的甜味，刚刚好~！\r\n每次去星海，我都要装满满一背包，\r\n有苹果，万事足。",
+      "ability": null,
+      "abilityText": null
+     },
+     {
+      "name": "竹子",
+      "icon": "/assets/items/%E7%AB%B9%E5%AD%90.png",
+      "detail": "我家周围是一片竹林，所以嘛，\r\n大家都喜欢用竹子做各种东西，\r\n而且风吹竹林的声音，好好听~！",
+      "ability": null,
+      "abilityText": null
+     }
+    ],
+    "goodwill": [
+     {
+      "name": "农牧装饰",
+      "icon": null,
+      "detail": "我虽然没啥子装修屋子的心得，\r\n但农牧装饰在家里随便摆摆，\r\n就会像田园农场一样好看~！",
+      "ability": null,
+      "abilityText": null
+     },
+     {
+      "name": "绿色",
+      "icon": null,
+      "detail": "种子发芽的颜色，就是绿色，\r\n也是我长大的那片竹林的颜色，\r\n看到就觉得安逸~！",
+      "ability": null,
+      "abilityText": null
+     },
+     {
+      "name": "红色",
+      "icon": null,
+      "detail": "红色是太阳的颜色，\r\n也是好多果子成熟的颜色，\r\n看到就觉得温暖、好吃。",
+      "ability": null,
+      "abilityText": null
+     },
+     {
+      "name": "肥料",
+      "icon": null,
+      "detail": "我们想要身体好，就要吃好喝好营养好。\r\n蔬果作物想要结果好，就要土壤肥力够。\r\n这肥料是它们最最喜欢吃的了~！",
+      "ability": null,
+      "abilityText": null
+     },
+     {
+      "name": "竹制",
+      "icon": null,
+      "detail": "过去屋里的家具，都是竹制的，\r\n有竹子的清香和韧劲儿，又乖又实用，\r\n摆在家里，就像……我还是住在竹林里。",
+      "ability": null,
+      "abilityText": null
+     }
+    ],
+    "dislikes": [
+     {
+      "name": "黑色",
+      "icon": null,
+      "detail": "以前看到植物变黑，救不回来了，\r\n就觉得那是无能为力的颜色……\r\n一下子心情就不好了~！",
+      "ability": null,
+      "abilityText": null
+     },
+     {
+      "name": "塑料",
+      "icon": null,
+      "detail": "从小嘛，周围有塑料的味道我就咳，\r\n姥姥老讲我抵抗力不足，\r\n每天清早拉着我锻炼，我只好告别懒觉了。",
+      "ability": null,
+      "abilityText": null
+     }
+    ],
+    "about": [
+     {
+      "name": "给星球的作物浇水，让作物长得更好。",
+      "icon": null,
+      "detail": "“人可三日无食，不可一日无水”，\r\n蔬果作物也一样需要充足的水分，\r\n我就帮着你浇浇水，看它们好好长大结果。",
+      "ability": "作物浇水",
+      "abilityText": "（亲密度达到5级解锁）\r\n云果会帮忙给星球上的作物浇水"
+     },
+     {
+      "name": "在家门口种各种蔬果作物，让大家吃更好。",
+      "icon": null,
+      "detail": "我家门口的土壤，很有肥力的。\r\n如果你想吃好吃的，又不想自己种蔬果作物……\r\n我就在家门口种些些，你能随时拿去吃。",
+      "ability": "蔬果作物园",
+      "abilityText": "（亲密度达到8级解锁）\r\n可在星球上布置蔬果作物园， 让云果种植"
+     }
+    ]
+   }
+  },
+  {
+   "name": "伊佐奇",
+   "portrait": "/media/neighbors/portraits/%E4%BC%8A%E4%BD%90%E5%A5%87.png?v=1791138638000",
+   "avatar": "/media/neighbors/avatars/%E4%BC%8A%E4%BD%90%E5%A5%87.png?v=1791138132000",
+   "profile": {
+    "origin": "禾夏",
+    "originIcon": "/media/ui/galaxy/hexia.png?v=1791018482000",
+    "birthday": "7月22日",
+    "job": "斗虫训练师",
+    "introTitle": "勇气、永不言败——",
+    "introText": "咻——甲虫飞过，伊佐奇一头扎入草丛中。\r\n扑通！可惜又一次因为摔倒而和心仪的甲虫失之交臂。\r\n\r\n笑着拍走头上沾着的小草，伊佐奇马上又再奔跑起来——失败没关系，他有不断挑战的勇气。",
+    "likes": [
+     {
+      "name": "独角仙",
+      "icon": "/assets/items/%E7%8B%AC%E8%A7%92%E4%BB%99.png",
+      "detail": "每一只大兜丸（独角仙）——\r\n长得都有自己的特色，\r\n我、一眼就能认出来~！",
+      "ability": null,
+      "abilityText": null
+     },
+     {
+      "name": "野趣犬屋",
+      "icon": "/assets/items/%E9%87%8E%E8%B6%A3%E7%8A%AC%E5%B1%8B.png",
+      "detail": null,
+      "ability": null,
+      "abilityText": null
+     },
+     {
+      "name": "黄金大兜丸雕像",
+      "icon": "/assets/items/%E9%BB%84%E9%87%91%E5%A4%A7%E5%85%9C%E4%B8%B8%E9%9B%95%E5%83%8F.png",
+      "detail": null,
+      "ability": null,
+      "abilityText": null
+     },
+     {
+      "name": "独角仙米面包",
+      "icon": "/assets/items/%E7%8B%AC%E8%A7%92%E4%BB%99%E7%B1%B3%E9%9D%A2%E5%8C%85.png",
+      "detail": null,
+      "ability": null,
+      "abilityText": null
+     }
+    ],
+    "goodwill": [
+     {
+      "name": "甲虫",
+      "icon": null,
+      "detail": "无论什么样子的兜丸（甲虫），\r\n我都会付出10000000分精力去培养、是也！",
+      "ability": null,
+      "abilityText": null
+     },
+     {
+      "name": "黄色",
+      "icon": null,
+      "detail": null,
+      "ability": null,
+      "abilityText": null
+     },
+     {
+      "name": "街道装饰",
+      "icon": null,
+      "detail": null,
+      "ability": null,
+      "abilityText": null
+     },
+     {
+      "name": "运动",
+      "icon": null,
+      "detail": null,
+      "ability": null,
+      "abilityText": null
+     },
+     {
+      "name": "木制",
+      "icon": null,
+      "detail": "木制家具，\r\n结实、耐用，而且关键的时候——\r\n可以作为有些兜丸的备用粮！\r\n\r\n当——然，我也喜欢——\r\n不是喜欢吃的意思，是、嗯呜……\r\n单纯的喜欢！",
+      "ability": null,
+      "abilityText": null
+     }
+    ],
+    "dislikes": [
+     {
+      "name": "鱼",
+      "icon": null,
+      "detail": null,
+      "ability": null,
+      "abilityText": null
+     },
+     {
+      "name": "古典",
+      "icon": null,
+      "detail": null,
+      "ability": null,
+      "abilityText": null
+     }
+    ],
+    "about": [
+     {
+      "name": "亲密度达到8级解锁",
+      "icon": null,
+      "detail": null,
+      "ability": "传奇斗虫对战",
+      "abilityText": "（亲密度达到8级解锁）\r\n可与伊佐奇进行斗虫对战"
+     }
+    ]
+   }
+  },
+  {
+   "name": "萨飞里",
+   "portrait": "/media/neighbors/portraits/%E8%90%A8%E9%A3%9E%E9%87%8C.png?v=1791138690000",
+   "avatar": "/media/neighbors/avatars/%E8%90%A8%E9%A3%9E%E9%87%8C.png?v=1791138412000",
+   "profile": {
+    "origin": "塔法",
+    "originIcon": "/media/ui/galaxy/taffeh.png?v=1791018444000",
+    "birthday": "8月8日",
+    "job": "探险向导",
+    "introTitle": "我和我的耳朵随时都在。",
+    "introText": "总是有计划，永远有办法，旅途中的任何困难都能以最奇妙又不可思议的方式解决。\r\n\r\n要是真碰上什么大难题，那就——转转耳朵，再来一条美味的烤鱼吧！\r\n\r\n放轻松，好点子会像风滚草一样，自己冒出来。",
+    "likes": [
+     {
+      "name": "拾穗麦草垛",
+      "icon": "/assets/items/%E6%8B%BE%E7%A9%97%E9%BA%A6%E8%8D%89%E5%9E%9B.png",
+      "detail": "拾穗麦草垛既能作为隐蔽的掩体，\r\n又可以站在上面观察四周，非常实用。\r\n\r\n如果垒得再高一点。\r\n肯定能看得更远——下次一定要试试！",
+      "ability": null,
+      "abilityText": null
+     },
+     {
+      "name": "黄花仙人球盆栽",
+      "icon": "/assets/items/%E9%BB%84%E8%8A%B1%E4%BB%99%E4%BA%BA%E7%90%83%E7%9B%86%E6%A0%BD.png",
+      "detail": "显然，球形是仙人掌科的植物里\r\n最完美的形态。\r\n\r\n由此可见，\r\n黄花仙人球盆栽也就是最完美的盆栽！",
+      "ability": null,
+      "abilityText": null
+     },
+     {
+      "name": "手作虎斑猫玩偶",
+      "icon": "/assets/items/%E6%89%8B%E4%BD%9C%E8%99%8E%E6%96%91%E7%8C%AB%E7%8E%A9%E5%81%B6.png",
+      "detail": "看到这个手作虎斑猫玩偶的时候，\r\n就像看到了我的一个朋友——\r\n他小时候就长这样，圆滚滚的，很有趣。\r\n\r\n但他跑起来特别快，比我快多了，\r\n总是第一个追上猎物的那个。",
+      "ability": null,
+      "abilityText": null
+     },
+     {
+      "name": "骄阳橙运动鞋",
+      "icon": "/assets/items/%E9%AA%84%E9%98%B3%E6%A9%99%E8%BF%90%E5%8A%A8%E9%9E%8B.png",
+      "detail": "经常在野外行走的人都知道，\r\n一双好鞋有多么重要——\r\n毕竟，不是哪里都有平坦的大路的。\r\n\r\n说起来，要是按一起走过的路来论的话，\r\n骄阳橙运动鞋应该是我的生死之交。",
+      "ability": null,
+      "abilityText": null
+     },
+     {
+      "name": "落日原风滚草",
+      "icon": "/assets/items/%E8%90%BD%E6%97%A5%E5%8E%9F%E9%A3%8E%E6%BB%9A%E8%8D%89.png",
+      "detail": "每次向风许愿的时候，\r\n都会期待下一秒睁开眼就能看到——\r\n风滚草。\r\n\r\n只要有落日原风滚草出现，\r\n就代表愿望一定会成真。",
+      "ability": null,
+      "abilityText": null
+     }
+    ],
+    "goodwill": [
+     {
+      "name": "烧烤",
+      "icon": null,
+      "detail": "哈拉卡 哈拉卡 哈依那 巴拉卡（欲速则不达），\r\n烧烤是最讲究火候和时间配合的烹饪方式。\r\n\r\n秘诀是——“慢，就是快”，\r\n就像在野外探险一样，\r\n付出足够的耐心才能收获真正的宝藏。",
+      "ability": null,
+      "abilityText": null
+     },
+     {
+      "name": "棕色",
+      "icon": null,
+      "detail": "棕色是无论在哪儿\r\n都不会让人觉得突兀的颜色，\r\n可以说，它就是“安全”的代名词。",
+      "ability": null,
+      "abilityText": null
+     },
+     {
+      "name": "藤草",
+      "icon": null,
+      "detail": "保持凉爽舒适的居家环境有利于身心健康，\r\n比如在太阳热情地不像话的地方，\r\n轻便透气的藤草类家具总是更受欢迎。\r\n\r\n不过要我说的话，\r\n每个人都该感受一下藤草编织的那种，\r\n属于大自然的粗粝感。",
+      "ability": null,
+      "abilityText": null
+     }
+    ],
+    "dislikes": [
+     {
+      "name": "果蔬沙拉",
+      "icon": "/assets/items/%E6%9E%9C%E8%94%AC%E6%B2%99%E6%8B%89.png",
+      "detail": "这是……果蔬沙拉？！\r\n虽然是很健康的味道，但……\r\n很可惜，我的食谱上没有它。",
+      "ability": null,
+      "abilityText": null
+     },
+     {
+      "name": "浴缸",
+      "icon": null,
+      "detail": "之前也经常听朋友们感慨，旅途奔波后在浴缸里泡一泡很惬意……\r\n但是，\r\n我从小一泡澡就会感冒，\r\n所以……还是留给更需要它的人吧！",
+      "ability": null,
+      "abilityText": null
+     },
+     {
+      "name": "饮品",
+      "icon": null,
+      "detail": "不是我不想尝试新事物，\r\n主要是喝太多饮品的话会比较麻烦，\r\n尤其是在野外的时候，咳咳。",
+      "ability": null,
+      "abilityText": null
+     }
+    ],
+    "about": [
+     {
+      "name": "合理的分工，是特别合作探险的第一步。",
+      "icon": null,
+      "detail": "种星人只需要准备一些物资，\r\n规划路线、外出探险的事，交给我就好。\r\n我已经开始期待更多新发现了！",
+      "ability": "特别合作探险",
+      "abilityText": "（亲密度达到5级解锁）\r\n可与萨飞里进行探险合作"
+     }
+    ]
+   }
+  }
+ ],
+ "icons": {
+  "likes": "/media/neighbors/profile/likes.png?v=1791141848000",
+  "dislikes": "/media/neighbors/profile/dislikes.png?v=1791141856000",
+  "about": "/media/neighbors/profile/about.png?v=1791141842000",
+  "birthday": "/media/neighbors/profile/birthday.png?v=1789860726000"
+ }
+}

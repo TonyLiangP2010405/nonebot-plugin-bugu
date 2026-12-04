@@ -31,4 +31,4 @@ jobs:
       - run: poetry install --no-interaction
       - run: poetry run ruff check .
       - run: poetry run pytest
-      - run: poetry run python -m compileall nonebot_plugin_bugu_starsea
+      - run: poetry run python -m compileall nonebot_plugin_bugu

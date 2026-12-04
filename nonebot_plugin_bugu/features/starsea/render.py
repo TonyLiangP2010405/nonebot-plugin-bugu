@@ -1,0 +1,579 @@
+"""星海地图卡片：区域底图 + 点位详情。
+
+两张图都遵循布谷工具箱的深色星空主题，等级沿用站点配色
+（S 金 / A 紫 / B 蓝 / C 灰）。传入 ``collected`` 时会在图标上标绿勾、
+在图例里显示收集进度。
+"""
+
+from __future__ import annotations
+
+import math
+from typing import Dict, List, Optional, Sequence, Set, Tuple
+
+from ...draw import (
+    BG_BOTTOM,
+    CREAM,
+    DIM,
+    FAINT,
+    LINE,
+    SPECIALTY_BLUE,
+    TILE_BG,
+    TYPE_CHIP_INK,
+    YELLOW,
+    Draw,
+    DrawError,
+    bold_text,
+    check_mark,
+    chip,
+    draw_paragraph,
+    finish,
+    fit_text,
+    grade_color,
+    icon_disc,
+    number_badge,
+    open_image,
+    require_pillow,
+    resize,
+    resolve_fontset,
+    rounded,
+    star,
+    text_width,
+    wrap_text,
+)
+from ...fonts import FontSet
+from .data import SeaMap, SeaPoint, Species, StarSeaData
+
+
+def ordered_points(sea_map: SeaMap) -> List[SeaPoint]:
+    """给点位编号的顺序（和文字版保持一致）。"""
+    return sea_map.ordered_points()
+
+
+def _map_kinds(data: StarSeaData, sea_map: SeaMap) -> List[str]:
+    kinds: List[str] = []
+    for point in sea_map.points:
+        for species in data.species_of(point):
+            if species.kind_name not in kinds:
+                kinds.append(species.kind_name)
+    return kinds
+
+
+def _legend_meta(
+    data: StarSeaData, point: SeaPoint, collected: Optional[Set[int]]
+) -> str:
+    species = data.species_of(point)
+    if not species:
+        return point.type_name or "特殊点位"
+    kinds: List[str] = []
+    for sp in species:
+        if sp.kind_name not in kinds:
+            kinds.append(sp.kind_name)
+    meta = f"{'/'.join(kinds[:3])} · {len(species)} 种"
+    if collected:
+        done = sum(1 for sp in species if sp.id in collected)
+        meta += f" · 已收 {done}/{len(species)}"
+    return meta
+
+
+def render_map_card(
+    data: StarSeaData,
+    sea_map: SeaMap,
+    image_bytes: Optional[bytes],
+    *,
+    fonts: Optional[FontSet] = None,
+    width: int = 1200,
+    collected: Optional[Set[int]] = None,
+) -> bytes:
+    """渲染区域地图：底图 + 编号点位 + 图例。"""
+    require_pillow()
+    font_set = resolve_fontset(fonts)
+
+    base = open_image(image_bytes, "地图底图")
+    if base is None:
+        raise DrawError("地图底图下载失败")
+
+    pad = 40
+    map_x = pad
+    map_top = 116
+    max_w = width - pad * 2
+    scale = min(max_w / base.width, 760 / base.height)
+    map_w = max(1, round(base.width * scale))
+    map_h = max(1, round(base.height * scale))
+
+    points = ordered_points(sea_map)
+    cols = 3
+    rows = max(1, math.ceil(len(points) / cols))
+    row_h = 56
+
+    from PIL import Image, ImageDraw
+
+    estimate = map_top + map_h + 26 + 34 + rows * row_h + 60 + 300
+    content = Image.new("RGBA", (width, estimate), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(content)
+
+    # ---- 标题区
+    title_font = font_set.get(40, True)
+    bold_text(
+        draw,
+        (pad, 28),
+        fit_text(draw, sea_map.display_name, title_font, max_w - 260),
+        title_font,
+        font_set,
+    )
+    subtitle = f"{len(points)} 个点位 · {len(_map_kinds(data, sea_map))} 个大类 · {sea_map.code}"
+    draw.text((pad, 80), subtitle, font=font_set.get(18), fill=DIM)
+    draw.text(
+        (width - pad, 40),
+        "星海地图 · 布谷工具箱",
+        font=font_set.get(16),
+        fill=FAINT,
+        anchor="rt",
+    )
+
+    # ---- 底图
+    map_img = resize(base, (map_w, map_h))
+    content.alpha_composite(rounded(map_img, 18), (map_x, map_top))
+    draw.rounded_rectangle(
+        [map_x, map_top, map_x + map_w - 1, map_top + map_h - 1],
+        18,
+        outline=LINE,
+        width=2,
+    )
+
+    # ---- 编号点位
+    badge_font = font_set.get(17, True)
+    for index, point in enumerate(points, start=1):
+        px = map_x + point.x / 100 * map_w
+        py = map_top + point.y / 100 * map_h
+        offset = 18 if index < 10 else 22
+        bx = min(max(px + offset, map_x + offset), map_x + map_w - offset)
+        by = min(max(py - offset, map_top + offset), map_top + map_h - offset)
+        draw.line([(px, py), (bx, by)], fill=(*YELLOW, 170), width=2)
+        number_badge(draw, bx, by, index, badge_font, special=point.special)
+
+    # ---- 图例
+    cursor = map_top + map_h + 26
+    bold_text(draw, (pad, cursor), "点位图例", font_set.get(19, True), font_set, fill=YELLOW)
+    cursor += 34
+
+    col_w = (width - pad * 2) // cols
+    name_font = font_set.get(19, True)
+    meta_font = font_set.get(15)
+    small_badge_font = font_set.get(15, True)
+    for i, point in enumerate(points):
+        col = i // rows
+        row = i % rows
+        x = pad + col * col_w
+        y = cursor + row * row_h
+        number_badge(draw, x + 15, y + 16, i + 1, small_badge_font, special=point.special, radius=15)
+        bold_text(
+            draw,
+            (x + 40, y),
+            fit_text(draw, point.name, name_font, col_w - 52),
+            name_font,
+            font_set,
+        )
+        draw.text(
+            (x + 40, y + 27),
+            fit_text(draw, _legend_meta(data, point, collected), meta_font, col_w - 52),
+            font=meta_font,
+            fill=DIM,
+        )
+    cursor += rows * row_h
+
+    # ---- 本区可初次偶遇
+    encounters = [e.name for e in sea_map.encounters if e.name]
+    if encounters:
+        chip_w = chip(
+            draw,
+            pad,
+            cursor + 4,
+            "本区可初次偶遇",
+            font_set.get(14, True),
+            fill=(44, 58, 96),
+            ink=CREAM,
+            pad_x=12,
+            height=26,
+            radius=13,
+        )
+        draw.text(
+            (pad + chip_w + 12, cursor + 7),
+            fit_text(
+                draw,
+                " · ".join(encounters),
+                font_set.get(16),
+                width - pad * 2 - chip_w - 24,
+            ),
+            font=font_set.get(16),
+            fill=DIM,
+        )
+
+    return finish(
+        content,
+        width,
+        fonts=font_set,
+        pad=pad,
+        right_text=f"{sea_map.code} · {len(points)} 个点位",
+    )
+
+
+# ------------------------------------------------------------------ 点位详情
+
+
+def render_point_card(
+    data: StarSeaData,
+    sea_map: SeaMap,
+    point: SeaPoint,
+    header_bytes: Optional[bytes],
+    icon_bytes: Dict[int, Optional[bytes]],
+    *,
+    fonts: Optional[FontSet] = None,
+    width: int = 1040,
+    collected: Optional[Set[int]] = None,
+) -> bytes:
+    """渲染点位详情：头图 + 标题 + 按大类分组的图标墙。"""
+    require_pillow()
+    font_set = resolve_fontset(fonts)
+
+    from PIL import Image, ImageDraw
+
+    pad = 36
+    banner_h = 200
+    groups = _point_groups(data, point)
+    columns = 6
+    tile_w = (width - pad * 2) // columns
+    tile_h = 138
+    section_gap = 26
+    target_w = width - pad * 2
+
+    banner = open_image(header_bytes, "点位头图")
+    if banner is not None and banner.width and banner.height:
+        banner_h = max(150, min(300, round(target_w * banner.height / banner.width)))
+
+    total_tiles = sum(max(1, math.ceil(len(lst) / columns)) for _, lst, _ in groups)
+    estimate = pad + banner_h + 120 + total_tiles * tile_h + len(groups) * 100 + 260
+    content = Image.new("RGBA", (width, estimate), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(content)
+
+    # ---- 头图
+    if banner is not None:
+        crop_ratio = target_w / banner_h
+        if banner.width / banner.height > crop_ratio:
+            new_w = max(1, int(banner.height * crop_ratio))
+            left = (banner.width - new_w) // 2
+            banner = banner.crop((left, 0, left + new_w, banner.height))
+        else:
+            new_h = max(1, int(banner.width / crop_ratio))
+            top = (banner.height - new_h) // 2
+            banner = banner.crop((0, top, banner.width, top + new_h))
+        content.alpha_composite(resize(rounded(banner, 16), (target_w, banner_h)), (pad, pad))
+        draw.rounded_rectangle(
+            [pad, pad, pad + target_w - 1, pad + banner_h - 1], 16, outline=LINE, width=2
+        )
+    else:
+        draw.rounded_rectangle(
+            [pad, pad, width - pad - 1, pad + banner_h - 1],
+            16,
+            fill=TILE_BG,
+            outline=LINE,
+            width=2,
+        )
+        draw.text(
+            (width / 2, pad + banner_h / 2),
+            point.type_name or "点位",
+            font=font_set.get(30, True),
+            fill=DIM,
+            anchor="mm",
+        )
+
+    # ---- 标题
+    cursor = pad + banner_h + 18
+    title_font = font_set.get(38, True)
+    title = sea_map.display_name if point.is_station else point.name
+    title = fit_text(draw, title, title_font, target_w - 170)
+    bold_text(draw, (pad, cursor), title, title_font, font_set)
+    if point.type_name:
+        chip(draw, pad + text_width(draw, title, title_font) + 16, cursor + 8, point.type_name, font_set.get(17, True))
+
+    cursor += 56
+    species_total = sum(len(lst) for _, lst, _ in groups)
+    if species_total:
+        meta = f"{species_total} 种可采集物 · {len(groups)} 个大类 · {sea_map.display_name}"
+        if collected:
+            done = sum(1 for sp in data.species_of(point) if sp.id in collected)
+            meta += f" · 已收集 {done}/{species_total}"
+    elif point.is_station and sea_map.encounters:
+        meta = f"{point.type_name or '传送点'} · 本区可初次偶遇 {len(sea_map.encounters)} 位友邻"
+    else:
+        meta = f"{sea_map.display_name} · {point.type_name or '特殊点位'}"
+    draw.text((pad, cursor), fit_text(draw, meta, font_set.get(18), target_w), font=font_set.get(18), fill=DIM)
+    cursor += 40
+
+    # ---- 内容
+    note = point.note.strip()
+    note_drawn = False
+    if groups:
+        for kind_name, species_list, section_note in groups:
+            kind_font = font_set.get(24, True)
+            bold_text(draw, (pad, cursor), kind_name, kind_font, font_set, fill=YELLOW)
+            draw.text(
+                (pad + text_width(draw, kind_name, kind_font) + 10, cursor + 9),
+                str(len(species_list)),
+                font=font_set.get(15),
+                fill=DIM,
+            )
+            cursor += 36
+            if section_note:
+                draw.text(
+                    (pad, cursor),
+                    fit_text(draw, section_note.replace("\n", " "), font_set.get(14), target_w),
+                    font=font_set.get(14),
+                    fill=FAINT,
+                )
+                cursor += 24
+            cursor += 8
+
+            flower_states = _flower_states(point, species_list)
+            for index, species in enumerate(species_list):
+                row, col = divmod(index, columns)
+                _draw_species_tile(
+                    content,
+                    draw,
+                    species,
+                    pad + col * tile_w + tile_w // 2,
+                    cursor + row * tile_h + 46,
+                    radius=40,
+                    icon_bytes=icon_bytes.get(species.id),
+                    font_set=font_set,
+                    name_width=tile_w - 12,
+                    flower_state=flower_states.get(species.id),
+                    done=bool(collected and species.id in collected),
+                )
+            cursor += math.ceil(len(species_list) / columns) * tile_h + section_gap
+    elif point.special:
+        cursor = _draw_special_block(draw, sea_map, point, pad, cursor, target_w, font_set)
+        note_drawn = True
+    else:
+        cursor = _draw_fallback_tags(draw, point, pad, cursor, target_w, font_set)
+        cursor += 16
+
+    if note and not note_drawn:
+        cursor += draw_paragraph(
+            draw, note, font_set.get(16), pad, cursor, target_w, line_height=24, max_lines=3
+        )
+
+    return finish(
+        content,
+        width,
+        fonts=font_set,
+        pad=pad,
+        right_text=f"{sea_map.display_name} · {species_total} 种" if species_total else "",
+    )
+
+
+def _point_groups(
+    data: StarSeaData, point: SeaPoint
+) -> List[Tuple[str, List[Species], str]]:
+    """按大类分组；鲜花补「星屿状态」说明，创想卡补 kindNote。"""
+    out: List[Tuple[str, List[Species], str]] = []
+    for kind_name, species_list in data.groups_of(point):
+        note = ""
+        if species_list and species_list[0].kind_note:
+            note = species_list[0].kind_note
+        if species_list and species_list[0].kind == "鲜花":
+            families: Dict[str, int] = {}
+            for sp in species_list:
+                families[sp.flower_family] = families.get(sp.flower_family, 0) + 1
+            species_list = sorted(
+                species_list,
+                key=lambda sp: (
+                    9
+                    if point.hide_flower_state
+                    else (sp.flower_state if families.get(sp.flower_family, 0) >= 3 else 9),
+                    sp.sort,
+                ),
+            )
+            if not note and species_list[0].flower_state_note:
+                note = species_list[0].flower_state_note
+        out.append((kind_name, species_list, note))
+    return out
+
+
+def _flower_states(point: SeaPoint, species_list: Sequence[Species]) -> Dict[int, int]:
+    """鲜花角标：同一品种三色齐全才标状态。"""
+    if point.hide_flower_state:
+        return {}
+    families: Dict[str, int] = {}
+    for sp in species_list:
+        families[sp.flower_family] = families.get(sp.flower_family, 0) + 1
+    states: Dict[int, int] = {}
+    for sp in species_list:
+        if sp.flower_state is None:
+            continue
+        if families.get(sp.flower_family, 0) >= 3:
+            states[sp.id] = sp.flower_state
+    return states
+
+
+def _draw_species_tile(
+    canvas,
+    draw: Draw,
+    species: Species,
+    cx: float,
+    cy: float,
+    *,
+    radius: int,
+    icon_bytes: Optional[bytes],
+    font_set: FontSet,
+    name_width: float,
+    flower_state: Optional[int] = None,
+    done: bool = False,
+) -> None:
+    color = grade_color(species.grade)
+    icon = open_image(icon_bytes, species.label or "物种")
+    icon_disc(
+        canvas,
+        draw,
+        icon,
+        cx,
+        cy,
+        radius,
+        ring=color,
+        fill=TILE_BG,
+        placeholder=species.grade or "?",
+        font=font_set.get(28, True),
+        placeholder_fill=color,
+    )
+
+    # 品质角标
+    if species.grade:
+        bx, by = cx + radius * 0.62, cy + radius * 0.58
+        draw.ellipse([bx - 12, by - 12, bx + 12, by + 12], fill=color, outline=BG_BOTTOM, width=2)
+        draw.text(
+            (bx, by), species.grade, font=font_set.get(14, True), fill=TYPE_CHIP_INK, anchor="mm"
+        )
+
+    # 星屿特产星标
+    if species.islet_specialty:
+        sx, sy = cx - radius * 0.66, cy - radius * 0.50
+        draw.ellipse(
+            [sx - 11, sy - 11, sx + 11, sy + 11], fill=SPECIALTY_BLUE, outline=BG_BOTTOM, width=2
+        )
+        star(draw, sx, sy, 6.5, (255, 255, 255))
+
+    # 鲜花星屿状态
+    if flower_state is not None:
+        sx, sy = cx, cy - radius - 2
+        draw.ellipse([sx - 12, sy - 12, sx + 12, sy + 12], fill=CREAM, outline=BG_BOTTOM, width=2)
+        draw.text(
+            (sx, sy),
+            str(flower_state + 1),
+            font=font_set.get(14, True),
+            fill=TYPE_CHIP_INK,
+            anchor="mm",
+        )
+
+    # 已收集：右上角绿勾
+    if done:
+        check_mark(draw, cx + radius * 0.72, cy - radius * 0.72, 12)
+
+    # 名字（最多两行）
+    name_font = font_set.get(16)
+    for i, line in enumerate(wrap_text(draw, species.label, name_font, name_width, max_lines=2)):
+        draw.text(
+            (cx, cy + radius + 9 + i * 21), line, font=name_font, fill=CREAM, anchor="mt"
+        )
+
+
+def _draw_special_block(
+    draw: Draw,
+    sea_map: SeaMap,
+    point: SeaPoint,
+    x: int,
+    y: int,
+    max_width: int,
+    font_set: FontSet,
+) -> int:
+    """传送点 / 星门：列本区可初次偶遇的友邻，再写一句点位说明。"""
+    cursor = y
+    if point.is_station and sea_map.encounters:
+        bold_text(draw, (x, cursor), "本区可初次偶遇", font_set.get(20, True), font_set, fill=YELLOW)
+        cursor += 36
+        chip_font = font_set.get(16)
+        chip_x = x
+        for encounter in sea_map.encounters:
+            if not encounter.name:
+                continue
+            width = int(text_width(draw, encounter.name, chip_font)) + 30
+            if chip_x > x and chip_x + width > x + max_width:
+                chip_x = x
+                cursor += 40
+            chip(
+                draw,
+                chip_x,
+                cursor,
+                encounter.name,
+                chip_font,
+                fill=(40, 52, 88),
+                ink=CREAM,
+                pad_x=15,
+                height=32,
+                radius=16,
+            )
+            chip_x += width + 8
+        cursor += 46
+
+    note = point.note.strip()
+    if not note:
+        note = "这片区域的传送点。" if point.is_station else "特殊点位，不产出采集物。"
+    return cursor + draw_paragraph(
+        draw, note, font_set.get(16), x, cursor, max_width, line_height=24, max_lines=3
+    )
+
+
+def _draw_fallback_tags(
+    draw: Draw,
+    point: SeaPoint,
+    x: int,
+    y: int,
+    max_width: int,
+    font_set: FontSet,
+) -> int:
+    """点位还没填物种时，用旧的四列兜底。"""
+    rows: List[Tuple[str, List[str]]] = [
+        ("可能出现的生物类型", point.creatures),
+        ("树类", point.trees),
+        ("花卉类型", point.flowers),
+        ("特产", [point.specialty] if point.specialty else []),
+    ]
+    cursor = y
+    chip_font = font_set.get(15)
+    for title, values in rows:
+        if not values:
+            continue
+        draw.text((x, cursor), title, font=font_set.get(18, True), fill=YELLOW)
+        cursor += 30
+        chip_x = x
+        for value in values:
+            width = int(text_width(draw, value, chip_font)) + 24
+            if chip_x > x and chip_x + width > x + max_width:
+                chip_x = x
+                cursor += 36
+            chip(
+                draw,
+                chip_x,
+                cursor,
+                value,
+                chip_font,
+                fill=(40, 52, 88),
+                ink=CREAM,
+                pad_x=12,
+                height=30,
+                radius=15,
+            )
+            chip_x += width + 8
+        cursor += 44
+    if cursor == y:
+        draw.text((x, y), "这个点位还没有填写采集物。", font=font_set.get(16), fill=DIM)
+        cursor += 30
+    return cursor

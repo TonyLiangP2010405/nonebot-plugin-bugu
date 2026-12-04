@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 from difflib import get_close_matches
 from typing import Dict, List, Optional, Sequence, Set, Tuple
 
-from .models import SeaMap, SeaPoint, Species, StarSeaData
+from .data import SeaMap, SeaPoint, Species, StarSeaData
 
 # 口语别名 → 正式大类名（跟站点 starsea.js 的 KIND_ALIAS 一致）
 KIND_ALIAS: Dict[str, Sequence[str]] = {
