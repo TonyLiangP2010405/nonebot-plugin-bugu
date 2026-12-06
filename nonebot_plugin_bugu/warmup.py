@@ -1,10 +1,7 @@
-"""后台预热：定时把四套数据刷一遍，保证缓存常热。
+"""后台预热：启动时载入四套图鉴，进程关闭时取消任务。
 
-不依赖 apscheduler：启动时起一个 asyncio 任务，按「数据缓存 TTL 的一半」
-循环刷新（最低 30 分钟），进程关闭时取消。
-
-这样仓库里的数据不会等到有人查、发现过期了才去拉：
-最坏情况也只是「上次刷新后站点刚好更新」，而不是「6 小时前的旧数据」。
+默认源只重新载入随包快照，不产生网络请求。配置自定义兼容接口后，才按
+「数据缓存 TTL 的一半」循环远程刷新（最低 30 分钟），失败后延迟重试。
 """
 
 from __future__ import annotations
@@ -30,10 +27,7 @@ REGISTERED_ATTR = "_bugu_warmup_registered"
 
 
 def refresh_interval(config: Config) -> int:
-    """刷新间隔：缓存 TTL 的一半，最低 30 分钟。
-
-    TTL 默认 6 小时 → 每 3 小时刷一次，永远在过期前把数据换新。
-    """
+    """自定义源的远程刷新间隔：缓存 TTL 的一半，最低 30 分钟。"""
     ttl = max(0, int(config.bugu_data_cache_ttl))
     if ttl <= 0:
         return MIN_INTERVAL
@@ -41,7 +35,7 @@ def refresh_interval(config: Config) -> int:
 
 
 async def refresh_once(client: Optional[BuguClient] = None) -> dict:
-    """立刻把四套数据刷一遍，返回各模块的快照。"""
+    """重新载入默认快照，或强制刷新自定义源的四套数据。"""
     if client is None:
         client = get_client(get_config())
     data = await client.preload_all(force=True)

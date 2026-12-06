@@ -1,14 +1,844 @@
 {
+  "source": "https://www.bugubook.cn",
+  "snapshotAt": "2026-12-06",
   "neighbors": [
-    {"name": "云果", "profile": {"origin": "禾夏", "birthday": "9月19日", "job": "种植家", "likes": [{"name": "外婆菜饭"}, {"name": "竹香苹果冰"}, {"name": "苹果"}, {"name": "竹子"}], "goodwill": [{"name": "农牧装饰"}, {"name": "绿色"}, {"name": "红色"}, {"name": "肥料"}, {"name": "竹制"}], "dislikes": [{"name": "黑色"}, {"name": "塑料"}], "about": [{"name": "作物浇水", "ability": "作物浇水"}, {"name": "蔬果作物园", "ability": "蔬果作物园"}]}},
-    {"name": "伊佐奇", "profile": {"origin": "禾夏", "birthday": "7月22日", "job": "斗虫训练师", "likes": [{"name": "独角仙"}, {"name": "野趣犬屋"}, {"name": "黄金大兜丸雕像"}, {"name": "独角仙米面包"}], "goodwill": [{"name": "甲虫"}, {"name": "黄色"}, {"name": "街道装饰"}, {"name": "运动"}, {"name": "木制"}], "dislikes": [{"name": "鱼"}, {"name": "古典"}], "about": [{"name": "传奇斗虫对战", "ability": "传奇斗虫对战"}]}},
-    {"name": "多杰朗", "profile": {"origin": "禾夏", "birthday": "5月2日", "job": "制帽师", "likes": [{"name": "冬虫夏草煲"}, {"name": "牧流云制帽箱"}], "goodwill": [{"name": "红色"}, {"name": "橙色"}, {"name": "浪漫"}, {"name": "藤草"}, {"name": "含海鲜"}, {"name": "烧烤"}, {"name": "头部饰品"}], "dislikes": [{"name": "甲虫"}, {"name": "金属"}], "about": [{"name": "制帽师的好运帽", "ability": "制帽师的好运帽"}]}},
-    {"name": "蛮蛮", "profile": {"origin": "禾夏", "birthday": "2月22日", "job": "武打演员", "likes": [{"name": "桃林侠风木人桩"}, {"name": "桃林侠风梅花桩"}, {"name": "专业放映机"}], "goodwill": [{"name": "白色"}, {"name": "黑色"}, {"name": "含水果"}, {"name": "拖鞋"}], "dislikes": [{"name": "浅黄循环回收箱"}, {"name": "辣椒"}], "about": [{"name": "咏春切磋", "ability": "咏春切磋"}]}},
-    {"name": "萨飞里", "profile": {"origin": "塔法", "birthday": "8月8日", "job": "探险向导", "likes": [{"name": "拾穗麦草垛"}, {"name": "黄花仙人球盆栽"}, {"name": "手作虎斑猫玩偶"}, {"name": "骄阳橙运动鞋"}, {"name": "落日原风滚草"}], "goodwill": [{"name": "烧烤"}, {"name": "棕色"}, {"name": "藤草"}], "dislikes": [{"name": "果蔬沙拉"}, {"name": "浴缸"}, {"name": "饮品"}], "about": [{"name": "特别合作探险", "ability": "特别合作探险"}]}},
-    {"name": "哈佩诺", "profile": {"origin": "塔法", "birthday": "12月7日", "job": "星海巡查员", "likes": [{"name": "泊光启航氛围灯"}, {"name": "卡拉红汁炖肉"}, {"name": "泊光充能书柜"}, {"name": "有电充电桩"}], "goodwill": [{"name": "彩色"}, {"name": "炖菜"}, {"name": "木制"}, {"name": "眼镜"}], "dislikes": [{"name": "笔记本电脑"}, {"name": "玻璃"}], "about": [{"name": "趣味交通问答", "ability": "趣味交通问答"}]}},
-    {"name": "缇卡", "profile": {"origin": "塔法", "birthday": "8月16日", "job": "农学生", "likes": [{"name": "牛油果"}, {"name": "时尚黑猫眼墨镜"}, {"name": "百果甜甜圈"}, {"name": "果果乐实验箱"}], "goodwill": [{"name": "毛线"}, {"name": "木制"}, {"name": "绿色"}, {"name": "树生水果"}, {"name": "农牧装饰"}, {"name": "含水果"}], "dislikes": [{"name": "学术用品"}, {"name": "杂草"}], "about": [{"name": "除草实践课", "ability": "除草实践课"}]}},
-    {"name": "热贝尔", "profile": {"origin": "诺森", "birthday": "2月9日", "job": "宝石小匠", "likes": [{"name": "流金石"}, {"name": "轰炸大菇肉"}], "goodwill": [{"name": "绿色"}, {"name": "石制"}, {"name": "青色"}, {"name": "荤菜"}, {"name": "冰箱"}], "dislikes": [{"name": "素菜"}, {"name": "古典"}, {"name": "塑料"}], "about": [{"name": "好运猜石", "ability": "好运猜石"}]}},
-    {"name": "绵朵莉", "profile": {"origin": "诺森", "birthday": "7月5日", "job": "玩偶设计师", "likes": [{"name": "杂草"}, {"name": "眠月睡袍"}, {"name": "云朵小饼干"}, {"name": "毛绒天空玩偶"}], "goodwill": [{"name": "玩偶"}, {"name": "蓝色"}, {"name": "白色"}, {"name": "连衣裙"}, {"name": "含番茄"}, {"name": "鲜花"}], "dislikes": [{"name": "金属"}, {"name": "海岸生物"}, {"name": "含海鲜"}], "about": [{"name": "兑换玩偶", "ability": "兑换玩偶"}]}},
-    {"name": "鹤玉", "profile": {"origin": "禾夏", "birthday": "2月15日", "job": "温泉馆老板", "likes": [{"name": "鹤长生书法组"}, {"name": "地三鲜"}, {"name": "得闲茶炉"}], "goodwill": [{"name": "白色"}, {"name": "黑色"}, {"name": "甜点"}, {"name": "浴缸"}, {"name": "水景"}], "dislikes": [{"name": "含鱼"}, {"name": "含海鲜"}], "about": []}}
-  ]
+    {
+      "name": "云果",
+      "portrait": "https://www.bugubook.cn/img/villager/1-portrait.webp",
+      "avatar": "https://www.bugubook.cn/img/villager/1-avatar.webp",
+      "sourceNote": "",
+      "profile": {
+        "origin": "禾夏",
+        "originIcon": "https://www.bugubook.cn/img/origin/origin-hexia.webp",
+        "birthday": "9月19日",
+        "job": "种植家",
+        "introTitle": "粒粒皆辛苦，蔬果配五谷",
+        "introText": "云果趴在田地里，认真检查蔬果作物们，喝饱水了嘛、吃肥料了嘛、被虫咬了嘛？要好好长大结果，让大家吃得丰富多彩。\n吓、吓一跳……胆小腼腆的云果又被突然出现的人，吓得双手举高高，害羞到冒烟。",
+        "likes": [
+          {
+            "icon": "/img/item/外婆菜饭.webp",
+            "name": "外婆菜饭",
+            "detail": "外婆菜饭就是把各种蔬菜，\n和香糯的大米，加些些酱油、猪油，\n一起炒炒焖焖，能量满满的好吃。"
+          },
+          {
+            "icon": "/img/item/竹香苹果冰.webp",
+            "name": "竹香苹果冰",
+            "detail": "竹香苹果冰是我会做的东西里，\n绝对不会做砸的一个~！\n苹果的甜，竹叶的香，最佳配比。"
+          },
+          {
+            "icon": "/img/item/苹果.webp",
+            "name": "苹果",
+            "detail": "苹果的甜味，刚刚好~！\n每次去星海，我都要装满满一背包，\n有苹果，万事足。"
+          },
+          {
+            "icon": "/img/item/竹子.webp",
+            "name": "竹子",
+            "detail": "我家周围是一片竹林，所以嘛，\n大家都喜欢用竹子做各种东西，\n而且风吹竹林的声音，好好听~！"
+          }
+        ],
+        "goodwill": [
+          {
+            "icon": "",
+            "name": "农牧装饰",
+            "detail": "我虽然没啥子装修屋子的心得，\n但农牧装饰在家里随便摆摆，\n就会像田园农场一样好看~！"
+          },
+          {
+            "icon": "",
+            "name": "绿色",
+            "detail": "种子发芽的颜色，就是绿色，\n也是我长大的那片竹林的颜色，\n看到就觉得安逸~！"
+          },
+          {
+            "icon": "",
+            "name": "红色",
+            "detail": "红色是太阳的颜色，\n也是好多果子成熟的颜色，\n看到就觉得温暖、好吃。"
+          },
+          {
+            "icon": "",
+            "name": "肥料",
+            "detail": "我们想要身体好，就要吃好喝好营养好。\n蔬果作物想要结果好，就要土壤肥力够。\n这肥料是它们最最喜欢吃的了~！"
+          },
+          {
+            "icon": "",
+            "name": "竹制",
+            "detail": "过去屋里的家具，都是竹制的，\n有竹子的清香和韧劲儿，又乖又实用，\n摆在家里，就像……我还是住在竹林里。"
+          }
+        ],
+        "dislikes": [
+          {
+            "icon": "",
+            "name": "黑色",
+            "detail": "以前看到植物变黑，救不回来了，\n就觉得那是无能为力的颜色……\n一下子心情就不好了~！"
+          },
+          {
+            "icon": "",
+            "name": "塑料",
+            "detail": "从小嘛，周围有塑料的味道我就咳，\n姥姥老讲我抵抗力不足，\n每天清早拉着我锻炼，我只好告别懒觉了。"
+          }
+        ],
+        "about": [
+          {
+            "name": "作物浇水",
+            "icon": "",
+            "detail": "“人可三日无食，不可一日无水”，\n蔬果作物也一样需要充足的水分，\n我就帮着你浇浇水，看它们好好长大结果。",
+            "ability": "作物浇水",
+            "abilityText": "（亲密度达到5级解锁）\n云果会帮忙给星球上的作物浇水"
+          },
+          {
+            "name": "蔬果作物园",
+            "icon": "",
+            "detail": "我家门口的土壤，很有肥力的。\n如果你想吃好吃的，又不想自己种蔬果作物……\n我就在家门口种些些，你能随时拿去吃。",
+            "ability": "蔬果作物园",
+            "abilityText": "（亲密度达到8级解锁）\n可在星球上布置蔬果作物园， 让云果种植"
+          }
+        ]
+      }
+    },
+    {
+      "name": "伊佐奇",
+      "portrait": "https://www.bugubook.cn/img/villager/2-portrait.webp",
+      "avatar": "https://www.bugubook.cn/img/villager/2-avatar.webp",
+      "sourceNote": "",
+      "profile": {
+        "origin": "禾夏",
+        "originIcon": "https://www.bugubook.cn/img/origin/origin-hexia.webp",
+        "birthday": "7月22日",
+        "job": "斗虫训练师",
+        "introTitle": "勇气、永不言败——",
+        "introText": "咻——甲虫飞过，伊佐奇一头扎入草丛中。\n扑通！可惜又一次因为摔倒而和心仪的甲虫失之交臂。\n\n笑着拍走头上沾着的小草，伊佐奇马上又再奔跑起来——失败没关系，他有不断挑战的勇气。",
+        "likes": [
+          {
+            "icon": "/img/item/独角仙.webp",
+            "name": "独角仙",
+            "detail": "每一只大兜丸（独角仙）——\n长得都有自己的特色，\n我、一眼就能认出来~！"
+          },
+          {
+            "icon": "/img/item/野趣犬屋.webp",
+            "name": "野趣犬屋",
+            "detail": null
+          },
+          {
+            "icon": "/img/item/黄金大兜丸雕像.webp",
+            "name": "黄金大兜丸雕像",
+            "detail": null
+          },
+          {
+            "icon": "/img/item/独角仙米面包.webp",
+            "name": "独角仙米面包",
+            "detail": null
+          }
+        ],
+        "goodwill": [
+          {
+            "icon": "",
+            "name": "甲虫",
+            "detail": "无论什么样子的兜丸（甲虫），\n我都会付出10000000分精力去培养、是也！"
+          },
+          {
+            "icon": "",
+            "name": "黄色",
+            "detail": null
+          },
+          {
+            "icon": "",
+            "name": "街道装饰",
+            "detail": null
+          },
+          {
+            "icon": "",
+            "name": "运动",
+            "detail": null
+          },
+          {
+            "icon": "",
+            "name": "木制",
+            "detail": "木制家具，\n结实、耐用，而且关键的时候——\n可以作为有些兜丸的备用粮！\n\n当——然，我也喜欢——\n不是喜欢吃的意思，是、嗯呜……\n单纯的喜欢！"
+          }
+        ],
+        "dislikes": [
+          {
+            "icon": "",
+            "name": "鱼",
+            "detail": null
+          },
+          {
+            "icon": "",
+            "name": "古典",
+            "detail": null
+          }
+        ],
+        "about": [
+          {
+            "name": "传奇斗虫对战",
+            "icon": "",
+            "detail": "",
+            "ability": "传奇斗虫对战",
+            "abilityText": "（亲密度达到8级解锁）\n可与伊佐奇进行斗虫对战"
+          }
+        ]
+      }
+    },
+    {
+      "name": "哈佩诺",
+      "portrait": "https://www.bugubook.cn/img/villager/6-portrait.webp",
+      "avatar": "https://www.bugubook.cn/img/villager/6-avatar.webp",
+      "sourceNote": "",
+      "profile": {
+        "origin": "塔法",
+        "originIcon": "https://www.bugubook.cn/img/origin/origin-taffeh.webp",
+        "birthday": "12月7日",
+        "job": "星海巡查员",
+        "introTitle": "交规千万条，安全最重要。",
+        "introText": "她的目光是划定交通秩序的量尺，是星海航路的绝对法则。\n\n但危险之中，也会毫不犹豫地为求助者撕开航路。\n\n因为秩序，也是为了守护。",
+        "likes": [
+          {
+            "icon": "/img/item/泊光启航氛围灯.webp",
+            "name": "泊光启航氛围灯",
+            "detail": "泊光启航氛围灯能在黑暗中提供一缕光，\n与其说它能提供一种氛围感的情绪价值，\n倒不如说——\n\n它更像是一盏生活的信号灯，\n看见红灯，提醒自己休息一下；\n看见绿灯，那么，放飞一阵未尝不可。"
+          },
+          {
+            "icon": "/img/item/卡拉红汁炖肉.webp",
+            "name": "卡拉红汁炖肉",
+            "detail": "卡拉红汁炖肉的秘诀在于红酒酱汁的用量控制，\n千万别手抖放多了，\n查酒驾的时候我可不会手软。"
+          },
+          {
+            "icon": "/img/item/泊光充能书柜.webp",
+            "name": "泊光充能书柜",
+            "detail": "泊光充能书柜，字面意义上的“充能”，\n你明白吗——\n给大脑和精神的充能。"
+          },
+          {
+            "icon": "/img/item/有电充电桩.webp",
+            "name": "有电充电桩",
+            "detail": "有电充电桩不会像某些八个出口的路口一样。\n插上，等着，搞定——\n逻辑清晰，值得表扬。"
+          }
+        ],
+        "goodwill": [
+          {
+            "icon": "",
+            "name": "彩色",
+            "detail": "彩色是——五彩斑斓的黑？\n呵，这个的形容真有意思。\n\n彩色，能在视网膜上形成强烈刺激，\n对于我这种需要时刻保持敏锐的人来说，\n算是一种积极的感官训练。"
+          },
+          {
+            "icon": "",
+            "name": "炖菜",
+            "detail": "如果有人质疑炖菜，\n我只会感觉遗憾，\n它的美味超出了单细胞生物狭隘的认知。"
+          },
+          {
+            "icon": "",
+            "name": "木制",
+            "detail": "你以为我对木制品的喜欢是为什么？\n易塑、温润、有香气——都不是。\n危险的时候使用它，比喊破喉咙有用多了。不能指望每个违反星海交规的人都有教养，\n除非我的手里握着它。"
+          },
+          {
+            "icon": "",
+            "name": "眼镜",
+            "detail": "戴上眼镜，\n能帮我看清生物的多样性。"
+          }
+        ],
+        "dislikes": [
+          {
+            "icon": "/img/item/笔记本电脑.webp",
+            "name": "笔记本电脑",
+            "detail": "笔记本电脑？不——\n任何需要我凑近才能看清的内容，\n其保密等级都值得怀疑。"
+          },
+          {
+            "icon": "",
+            "name": "玻璃",
+            "detail": "如果哪天我要移民外星球，\n一定是为了远离这里越来越多的玻璃。\n嘶——真刺眼！\n这些反光扎眼的东西会影响我的视觉判断，\n它让我看起来有八只眼睛！"
+          }
+        ],
+        "about": [
+          {
+            "name": "趣味交通问答",
+            "icon": "",
+            "detail": "星海交通知识问答——\n把交规刻进肌肉记忆，让平安成为本能反应。\n交规问答的题库越狠，意外就离你越远。",
+            "ability": "趣味交通问答",
+            "abilityText": "（亲密度达到6级解锁）\n可以和哈佩诺进行趣味交通问答"
+          }
+        ]
+      }
+    },
+    {
+      "name": "多杰朗",
+      "portrait": "https://www.bugubook.cn/img/villager/3-portrait.webp",
+      "avatar": "https://www.bugubook.cn/img/villager/3-avatar.webp",
+      "sourceNote": "",
+      "profile": {
+        "origin": "禾夏",
+        "originIcon": "https://www.bugubook.cn/img/origin/origin-hexia.webp",
+        "birthday": "5月2日",
+        "job": "制帽师",
+        "introTitle": "将好运做成帽子",
+        "introText": "帽子摊位上，魁梧的多杰朗如山稳坐，沉下心编织帽子。\n\n一顶帽子完成，抬头时无边无际的红霞卷着黄昏而来，今天也是震撼的一天。\n\n愿这顶帽子，能为那位客人带去好运，吉祥如意。",
+        "likes": [
+          {
+            "icon": "/img/item/冬虫夏草煲.webp",
+            "name": "冬虫夏草煲",
+            "detail": "冬虫夏草煲是老牧民的秘方菜，\n吃一锅，壮如牛。\n不止美味能形容的震撼。"
+          },
+          {
+            "icon": "/img/item/牧流云制帽箱.webp",
+            "name": "牧流云制帽箱",
+            "detail": "牧流云制帽箱是我设计的，\n最耐用的制帽箱，\n不管受到多大冲撞，都不坏！"
+          }
+        ],
+        "goodwill": [
+          {
+            "icon": "",
+            "name": "红色",
+            "detail": "红色让我感觉，\n置身于黄昏的火烧云中……\n偶尔也会梦到小时候的天空。"
+          },
+          {
+            "icon": "",
+            "name": "橙色",
+            "detail": "以前跟着老牧民们登山，\n荒山被阳光照成橙色，\n一路望不到头，与天相连。"
+          },
+          {
+            "icon": "",
+            "name": "浪漫",
+            "detail": null
+          },
+          {
+            "icon": "",
+            "name": "藤草",
+            "detail": "藤草的家具哼！清爽。\n就像草木编的帽子一样，\n天然就有旷野的气息，像回到了草原牧场。"
+          },
+          {
+            "icon": "",
+            "name": "含海鲜",
+            "detail": null
+          },
+          {
+            "icon": "",
+            "name": "烧烤",
+            "detail": null
+          },
+          {
+            "icon": "",
+            "name": "头部饰品",
+            "detail": "嗯哞……我想只要能戴在头上，\n肯定都会带来好运，\n我收藏了哼！多头部饰品。"
+          }
+        ],
+        "dislikes": [
+          {
+            "icon": "",
+            "name": "甲虫",
+            "detail": "以前放牧，牛羊群周围全是飞来吸血的虫，\n再厚的皮毛，也防不胜防。\n但只要疯跑起来，就不会被虫困住！"
+          },
+          {
+            "icon": "",
+            "name": "金属",
+            "detail": null
+          }
+        ],
+        "about": [
+          {
+            "name": "制帽师的好运帽",
+            "icon": "",
+            "detail": "我卖的每一顶帽子，都是我手工制作，\n哼！期待你每天来找我，\n抽选帽子，抽选好运。",
+            "ability": "制帽师的好运帽",
+            "abilityText": "（亲密度达到2级解锁）\n可每天向多杰朗购买一个帽子礼盒\n\n螃蟹帽子制作成功（亲密度达到4级解锁）\n螃蟹帽子加入多杰朗的每日帽子礼盒\n\n小狗帽子制作成功（亲密度达到6级解锁）\n小狗帽子加入多杰朗的每日帽子礼盒"
+          }
+        ]
+      }
+    },
+    {
+      "name": "热贝尔",
+      "portrait": "https://www.bugubook.cn/img/villager/8-portrait.webp",
+      "avatar": "https://www.bugubook.cn/img/villager/8-avatar.webp",
+      "sourceNote": "",
+      "profile": {
+        "origin": "诺森",
+        "originIcon": "https://www.bugubook.cn/img/origin/origin-norvan.webp",
+        "birthday": "2月9日",
+        "job": "宝石小匠",
+        "introTitle": "叛逆、自由、还有……炖肉！",
+        "introText": "蹲在屋顶，蹲在车顶，是谁喜欢从高处看着那些追捕自己的人？\n有着宝石般眼睛的热贝尔，讨厌任何规训。\n寻找矿石，踹飞禁令，是她最擅长的两件事。",
+        "likes": [
+          {
+            "icon": "/img/item/流金石.webp",
+            "name": "流金石",
+            "detail": "流金石很贵，\n但我不喜欢，\n谁规定贵的东西一定要被喜欢？\n\n不，我喜欢的不是流金石，\n是把这么贵重的东西送给我的……你，\n种星人。"
+          },
+          {
+            "icon": "/img/item/轰炸大菇肉.webp",
+            "name": "轰炸大菇肉",
+            "detail": "嗷呜——是轰炸大菇肉！\n好香，是肉的香味！\n\n闻起来是肉的，怎么就不算肉呢？\n尝尝，你多吃点，嗯！"
+          }
+        ],
+        "goodwill": [
+          {
+            "icon": "",
+            "name": "绿色",
+            "detail": "绿色，\n是萤石中最漂亮的一种颜色，\n喜欢、嗷~呜！"
+          },
+          {
+            "icon": "",
+            "name": "石制",
+            "detail": "夜里，我喜欢坐在山顶上，\n闭上眼睛，安静地听。\n如果周围有不错的矿石，我能感觉到。\n\n当然，周围有石制的好东西时，\n也感觉的到……\n感觉爪子痒痒的，想挠、嗷——呜！"
+          },
+          {
+            "icon": "",
+            "name": "青色",
+            "detail": "青色，和我的眼睛一样的颜色。\n虽然我的家人都是金色瞳孔，\n我看起来，不太一样……\n\n反正没人规定得和大家一样，\n我就这样，青色的眼睛，\n青色的，喜欢。"
+          },
+          {
+            "icon": "",
+            "name": "荤菜",
+            "detail": "有股很香的味道！\n你在做什么好吃的吗？\n今天只吃了7顿……\n\n如果有荤菜，请叫我，谢谢嗷——呜！"
+          },
+          {
+            "icon": "",
+            "name": "冰箱",
+            "detail": "什么？已经错过了早饭和午饭时间？！\n那我岂不是——\n错过了六顿好吃的肉？！\n\n超大容量的冰箱，\n是避免这种悲剧的最好方法！"
+          }
+        ],
+        "dislikes": [
+          {
+            "icon": "",
+            "name": "素菜",
+            "detail": "小时候大人经常对我说，\n“不吃蔬菜容易营养不良。”\n很好，我的脂肪说它们希望营养不良。\n\n所以，别给我素菜，\n我的脂肪说它们不喜欢这个。"
+          },
+          {
+            "icon": "",
+            "name": "古典",
+            "detail": "这是什么？！古典风格？\n是决斗的暗示？\n嗷呜~你不会指望我喜欢这个吧？"
+          },
+          {
+            "icon": "",
+            "name": "塑料",
+            "detail": "不喜欢塑料做的，不管家具还是衣服，\n嗷……挠起来一点都不趁手。"
+          }
+        ],
+        "about": [
+          {
+            "name": "好运猜石",
+            "icon": "",
+            "detail": "你不觉得砸开石头，\n打开内藏乾坤的瞬间很刺激吗？\n来，左手，右手，猜一个石？",
+            "ability": "好运猜石",
+            "abilityText": "（亲密度达到4级解锁）\n可请热贝尔帮忙猜石"
+          }
+        ]
+      }
+    },
+    {
+      "name": "绵朵莉",
+      "portrait": "https://www.bugubook.cn/img/villager/9-portrait.webp",
+      "avatar": "https://www.bugubook.cn/img/villager/9-avatar.webp",
+      "sourceNote": "",
+      "profile": {
+        "origin": "诺森",
+        "originIcon": "https://www.bugubook.cn/img/origin/origin-norvan.webp",
+        "birthday": "7月5日",
+        "job": "玩偶设计师",
+        "introTitle": "把美好的回忆、咩成毛绒绒的玩偶",
+        "introText": "绵朵莉笑眯眯地，为手里的奶油蛋糕装饰上奶呼呼的帽子……\n\n仔细一看，原来这片小蛋糕，是人生中幸福的时刻，做成的治愈小玩偶。",
+        "likes": [
+          {
+            "icon": "/img/item/杂草.webp",
+            "name": "杂草",
+            "detail": "散步的时候，\n就会闻到好新鲜的杂草气息，\n难道，有杂草感应到了我的喜爱？\n\n看起来简单的材料，\n其实是我喜欢的、\n手抓食，啊不……，是、手工、使用材料。"
+          },
+          {
+            "icon": "/img/item/眠月睡袍.webp",
+            "name": "眠月睡袍",
+            "detail": "你找到了我喜爱的眠月睡袍？\n其实，不单单是因为它看上去，\n毛绒绒、蓬~松松。\n\n而且穿上它，会让我感到放松、\n想……软咩咩地躺下来，\n惬意~咩哒！"
+          },
+          {
+            "icon": "/img/item/云朵小饼干.webp",
+            "name": "云朵小饼干",
+            "detail": "这个云朵小饼干，\n是我散步中看到的蓝天白云！\n边想着你，边散步。\n\n就会变得饿饿的！\n这时候，小饼干就成为了很完美的、\n能填饱蓬~松松肚子的食物。"
+          },
+          {
+            "icon": "/img/item/毛绒天空玩偶.webp",
+            "name": "毛绒天空玩偶",
+            "detail": "家具里那个，毛绒天空玩偶，\n是云朵给我的灵感呐。\n有一次，我梦到我在云朵里打着盹儿……\n\n然后，有一个“大耳朵”，\n在云朵里忽闪忽闪……\n后来才发现，那是一个热气球！\n\n原来，我是在热气球节上睡着了！\n于是，我就把梦中的大耳朵，\n缝纫成了让我喜爱的大玩偶。\n\n我想，那可以用来想象……\n在天空中睡觉的感觉……\n那确实是，蓬~松松的，治愈呐。"
+          }
+        ],
+        "goodwill": [
+          {
+            "icon": "",
+            "name": "玩偶",
+            "detail": "我喜欢在家里，\n给这些毛绒绒的小家伙留一个地方，\n不管搬家多少次，玩偶都是我的宝贝。"
+          },
+          {
+            "icon": "",
+            "name": "蓝色",
+            "detail": "我喜欢天空的蓝色，\n不同的蓝，包容着天空的深邃、广阔，\n即使看再多次，也会有不一样的感受。"
+          },
+          {
+            "icon": "",
+            "name": "白色",
+            "detail": "你发现了呐？\n我喜欢像云朵一样，\n蓬~松松的白色。\n\n填充毛绒玩偶的白色，\n和点缀着天空的白色，\n都是治愈的、包容的白。"
+          },
+          {
+            "icon": "",
+            "name": "连衣裙",
+            "detail": null
+          },
+          {
+            "icon": "",
+            "name": "含番茄",
+            "detail": "酸酸甜甜的，好看又好吃，\n可以当做水果，也可以当做食材。\n怎么会有番茄这么完美的存在？\n\n只要是用番茄烹饪，\n食物就会变得鲜艳可爱，\n就像玩偶的感觉。我很喜欢。"
+          },
+          {
+            "icon": "",
+            "name": "鲜花",
+            "detail": "是的，我喜欢自然的鲜花，\n那让我想到草地……\n和玩偶的灵感！"
+          }
+        ],
+        "dislikes": [
+          {
+            "icon": "",
+            "name": "金属",
+            "detail": "想到就仿佛听到了电流声……\n令人害怕的金属物品，\n我不是很喜欢，抱歉……"
+          },
+          {
+            "icon": "",
+            "name": "海岸生物",
+            "detail": "只是想起来，\n就会觉得好像被咸咸的海水淹没了……\n海里的小家伙，我不太亲近。"
+          },
+          {
+            "icon": "",
+            "name": "含海鲜",
+            "detail": "其实，我不懂含海鲜菜肴的烹饪技巧。\n在经历过被蛰、被钳，和撬不开的贝壳后，\n我彻底放弃了海鲜加工。\n\n对我来说，还是把海里小家伙的灵感，\n咩成可爱的毛绒小玩偶，\n更加好呐。"
+          }
+        ],
+        "about": [
+          {
+            "name": "兑换玩偶",
+            "icon": "",
+            "detail": "珍贵的创意和灵感，\n就像偶尔划过天边的蓝天白云，\n用创想卡——抓住它们！\n\n我愿意，用玩偶来交换你的灵感，\n多出来的创想卡，\n就交给我吧。",
+            "ability": "兑换玩偶",
+            "abilityText": "（亲密度达到2级解锁）\n可用创想卡从绵朵莉处兑换玩偶"
+          }
+        ]
+      }
+    },
+    {
+      "name": "缇卡",
+      "portrait": "https://www.bugubook.cn/img/villager/7-portrait.webp",
+      "avatar": "https://www.bugubook.cn/img/villager/7-avatar.webp",
+      "sourceNote": "",
+      "profile": {
+        "origin": "塔法",
+        "originIcon": "https://www.bugubook.cn/img/origin/origin-taffeh.webp",
+        "birthday": "8月16日",
+        "job": "农学生",
+        "introTitle": "今天、更成熟一点点！",
+        "introText": "耶一！一起来种八达达吧~！\n\n不管是会飞的八达达、还是会发光的八达达，大的小的长的扁的缇卡统统都要培育看看！\n\n说不定哪天，超厉害的八达达就真的成熟结果了嗯嗯！",
+        "likes": [
+          {
+            "icon": "/img/item/牛油果.webp",
+            "name": "牛油果",
+            "detail": "在我还是小孩子的时候，\n每天接触牛油果，所以我很喜欢。\n可以说它代表了我的童年，嗯嗯。\n\n每次看到牛油果，我就想起果园里的场景，\n哎，不知不觉，离家这么远。\n成为大人，就是要承受这些吧，嗯嗯。"
+          },
+          {
+            "icon": "/img/item/时尚黑猫眼墨镜.webp",
+            "name": "时尚黑猫眼墨镜",
+            "detail": "哼哼，时尚黑猫眼墨镜是我的秘密武器。\n戴上之后，眼神就会变得神秘，我很喜欢！\n高深莫测……这就是大人气息，嗯嗯！\n\n而且而且，时尚黑猫眼墨镜是太阳的开关！\n戴上去之后，太阳的光就被关小了，\n摘果子的时候我也喜欢戴它！"
+          },
+          {
+            "icon": "/img/item/百果甜甜圈.webp",
+            "name": "百果甜甜圈",
+            "detail": "百果甜甜圈不是有一百种水果，\n是同一种水果，放了一百个！\n特——别大！超——级好！嗯嗯。"
+          },
+          {
+            "icon": "/img/item/果果乐实验箱.webp",
+            "name": "果果乐实验箱",
+            "detail": "我喜欢果果乐实验箱。\n用实验箱做实验，师哥师姐们都这么做。\n站在前面就显得很专业嗯嗯。\n\n不过，就算是用实验箱，实验也总失败……\n失、失败也是大人经常要体会的事，\n失败了重新再来就行，嗯嗯。"
+          }
+        ],
+        "goodwill": [
+          {
+            "icon": "",
+            "name": "毛线",
+            "detail": "毛线做的东西，软软的，\n妈妈经常穿这样软软的披肩。\n我很喜欢！\n\n靠在妈妈的披肩上听她讲故事的场景，\n一晃眼已经过去……大概两年！\n这就是长大吧，嗯嗯。"
+          },
+          {
+            "icon": "",
+            "name": "木制",
+            "detail": "我在老家生活的地方，到处都是果树。\n只要摸到木制的物品，\n就会有种亲切感。\n\n我很喜欢木制的物品，\n但触摸时也会感受到悲伤，\n难道这就是所谓的乡愁，嗯嗯。"
+          },
+          {
+            "icon": "",
+            "name": "绿色",
+            "detail": "喜欢绿色！\n绿色里能长出五颜六色的水果，\n绿色就是很厉害的颜色嗯嗯！"
+          },
+          {
+            "icon": "",
+            "name": "树生水果",
+            "detail": "八达达！就是一种树生水果！\n我和树生水果更亲近，地上长的我也喜欢。\n李子苹果芒果菠萝百香果……好吃嗯嗯。"
+          },
+          {
+            "icon": "",
+            "name": "农牧装饰",
+            "detail": "我喜欢农牧装饰，\n农牧装饰都很漂亮~！\n以前果园里也有这样的装饰。\n\n等我有一个八达达果园，\n我也要放这种装饰嗯嗯。"
+          },
+          {
+            "icon": "",
+            "name": "含水果",
+            "detail": "含水果的食物，都很好吃！\n甜甜的，还有特殊的香味~。\n让我想起太阳照着果园的场景，我喜欢！"
+          }
+        ],
+        "dislikes": [
+          {
+            "icon": "",
+            "name": "学术用品",
+            "detail": "和学术用品有关的东西，\n都很无趣，\n拿在手里就想睡觉。\n大、大人们难道不这样吗？"
+          },
+          {
+            "icon": "/img/item/杂草.webp",
+            "name": "杂草",
+            "detail": "杂草会抢走果树的营养，\n让果树不能成为大个子。\n要把杂草清理干净——！"
+          }
+        ],
+        "about": [
+          {
+            "name": "除草实践课",
+            "icon": "",
+            "detail": "杂草会抢走果树的营养，\n让果树不能成为大个子，\n所以要把杂草清理干净。\n\n而且昨天拔干净了，第二天又会长出来，\n所以每天都要除草嗯嗯。",
+            "ability": "除草实践课",
+            "abilityText": "（亲密度达到4级解锁）\n可以让缇卡帮忙清理星球上的杂草"
+          }
+        ]
+      }
+    },
+    {
+      "name": "萨飞里",
+      "portrait": "https://www.bugubook.cn/img/villager/5-portrait.webp",
+      "avatar": "https://www.bugubook.cn/img/villager/5-avatar.webp",
+      "sourceNote": "",
+      "profile": {
+        "origin": "塔法",
+        "originIcon": "https://www.bugubook.cn/img/origin/origin-taffeh.webp",
+        "birthday": "8月8日",
+        "job": "探险向导",
+        "introTitle": "我和我的耳朵随时都在。",
+        "introText": "总是有计划，永远有办法，旅途中的任何困难都能以最奇妙又不可思议的方式解决。\n\n要是真碰上什么大难题，那就——转转耳朵，再来一条美味的烤鱼吧！\n\n放轻松，好点子会像风滚草一样，自己冒出来。",
+        "likes": [
+          {
+            "icon": "/img/item/拾穗麦草垛.webp",
+            "name": "拾穗麦草垛",
+            "detail": "拾穗麦草垛既能作为隐蔽的掩体，\n又可以站在上面观察四周，非常实用。\n\n如果垒得再高一点。\n肯定能看得更远——下次一定要试试！"
+          },
+          {
+            "icon": "/img/item/黄花仙人球盆栽.webp",
+            "name": "黄花仙人球盆栽",
+            "detail": "显然，球形是仙人掌科的植物里\n最完美的形态。\n\n由此可见，\n黄花仙人球盆栽也就是最完美的盆栽！"
+          },
+          {
+            "icon": "/img/item/手作虎斑猫玩偶.webp",
+            "name": "手作虎斑猫玩偶",
+            "detail": "看到这个手作虎斑猫玩偶的时候，\n就像看到了我的一个朋友——\n他小时候就长这样，圆滚滚的，很有趣。\n\n但他跑起来特别快，比我快多了，\n总是第一个追上猎物的那个。"
+          },
+          {
+            "icon": "/img/item/骄阳橙运动鞋.webp",
+            "name": "骄阳橙运动鞋",
+            "detail": "经常在野外行走的人都知道，\n一双好鞋有多么重要——\n毕竟，不是哪里都有平坦的大路的。\n\n说起来，要是按一起走过的路来论的话，\n骄阳橙运动鞋应该是我的生死之交。"
+          },
+          {
+            "icon": "/img/item/落日原风滚草.webp",
+            "name": "落日原风滚草",
+            "detail": "每次向风许愿的时候，\n都会期待下一秒睁开眼就能看到——\n风滚草。\n\n只要有落日原风滚草出现，\n就代表愿望一定会成真。"
+          }
+        ],
+        "goodwill": [
+          {
+            "icon": "",
+            "name": "烧烤",
+            "detail": "哈拉卡 哈拉卡 哈依那 巴拉卡（欲速则不达），\n烧烤是最讲究火候和时间配合的烹饪方式。\n\n秘诀是——“慢，就是快”，\n就像在野外探险一样，\n付出足够的耐心才能收获真正的宝藏。"
+          },
+          {
+            "icon": "",
+            "name": "棕色",
+            "detail": "棕色是无论在哪儿\n都不会让人觉得突兀的颜色，\n可以说，它就是“安全”的代名词。"
+          },
+          {
+            "icon": "",
+            "name": "藤草",
+            "detail": "保持凉爽舒适的居家环境有利于身心健康，\n比如在太阳热情地不像话的地方，\n轻便透气的藤草类家具总是更受欢迎。\n\n不过要我说的话，\n每个人都该感受一下藤草编织的那种，\n属于大自然的粗粝感。"
+          }
+        ],
+        "dislikes": [
+          {
+            "icon": "/img/item/果蔬沙拉.webp",
+            "name": "果蔬沙拉",
+            "detail": "这是……果蔬沙拉？！\n虽然是很健康的味道，但……\n很可惜，我的食谱上没有它。"
+          },
+          {
+            "icon": "",
+            "name": "浴缸",
+            "detail": "之前也经常听朋友们感慨，旅途奔波后在浴缸里泡一泡很惬意……\n但是，\n我从小一泡澡就会感冒，\n所以……还是留给更需要它的人吧！"
+          },
+          {
+            "icon": "",
+            "name": "饮品",
+            "detail": "不是我不想尝试新事物，\n主要是喝太多饮品的话会比较麻烦，\n尤其是在野外的时候，咳咳。"
+          }
+        ],
+        "about": [
+          {
+            "name": "特别合作探险",
+            "icon": "",
+            "detail": "种星人只需要准备一些物资，\n规划路线、外出探险的事，交给我就好。\n我已经开始期待更多新发现了！",
+            "ability": "特别合作探险",
+            "abilityText": "（亲密度达到5级解锁）\n可与萨飞里进行探险合作"
+          }
+        ]
+      }
+    },
+    {
+      "name": "蛮蛮",
+      "portrait": "https://www.bugubook.cn/img/villager/4-portrait.webp",
+      "avatar": "https://www.bugubook.cn/img/villager/4-avatar.webp",
+      "sourceNote": "",
+      "profile": {
+        "origin": "禾夏",
+        "originIcon": "https://www.bugubook.cn/img/origin/origin-hexia.webp",
+        "birthday": "2月22日",
+        "job": "武打演员",
+        "introTitle": "咏春，蛮蛮。",
+        "introText": "演员试镜会，被例行问到“为什么想要成为一个演员”时，蛮蛮摆出了一个漂亮的“问手”姿势。\n\n嚯——哈！一招一式，窥见江湖、侠气、义海、豪情……\n“不想让最喜欢的东西就此落幕”，她的理由“就係咁简单”。",
+        "likes": [
+          {
+            "icon": "/img/item/桃林侠风木人桩.webp",
+            "name": "桃林侠风木人桩",
+            "detail": "武打电影的时代标志，\n自然是桃林侠风木人桩。\n\n当然，它对我来说，\n不只是一个时代的标志，\n还是我喜欢的“朋友”兼“对手”。"
+          },
+          {
+            "icon": "/img/item/桃林侠风梅花桩.webp",
+            "name": "桃林侠风梅花桩",
+            "detail": "桃林侠风梅花桩……\n现在的我，需要三步才能跳上去。\n而最厉害的武打演员，只需要一步。\n\n不过，我相信，\n抱着对桃林侠风梅花桩的热爱，\n终有一日，我会练就“一步登天”之功。"
+          },
+          {
+            "icon": "/img/item/专业放映机.webp",
+            "name": "专业放映机",
+            "detail": "小时候，最期待就是周末去看露天电影。\n每次散场后，我都会站在专业放映机前面，\n盯着看很久很久。\n\n现在长大了，看见专业放映机，\n还是喜欢到“舍不得走”。"
+          }
+        ],
+        "goodwill": [
+          {
+            "icon": "",
+            "name": "白色",
+            "detail": null
+          },
+          {
+            "icon": "",
+            "name": "黑色",
+            "detail": null
+          },
+          {
+            "icon": "",
+            "name": "含水果",
+            "detail": "吃不完，可以用来做甜品。\n还可以煲汤。\n\n阿妈教落，“多食生果身体好”。\n含水果的食物，\n再多我都可以照单全收。"
+          },
+          {
+            "icon": "",
+            "name": "拖鞋",
+            "detail": null
+          }
+        ],
+        "dislikes": [
+          {
+            "icon": "/img/item/浅黄循环回收箱.webp",
+            "name": "浅黄循环回收箱",
+            "detail": null
+          },
+          {
+            "icon": "",
+            "name": "辣椒",
+            "detail": null
+          }
+        ],
+        "about": [
+          {
+            "name": "咏春切磋",
+            "icon": "",
+            "detail": "",
+            "ability": "咏春切磋",
+            "abilityText": "（亲密度达到6级解锁）\n可与蛮蛮进行咏春切磋"
+          }
+        ]
+      }
+    },
+    {
+      "name": "鹤玉",
+      "portrait": "https://www.bugubook.cn/img/villager/10-portrait.webp",
+      "avatar": "https://www.bugubook.cn/img/villager/10-avatar.webp",
+      "sourceNote": "",
+      "profile": {
+        "origin": "禾夏",
+        "originIcon": "https://www.bugubook.cn/img/origin/origin-hexia.webp",
+        "birthday": "2月15日",
+        "job": "温泉馆老板",
+        "introTitle": "温泉加孜然，道法也自然。",
+        "introText": "随心养生便是温泉焚香，打坐冥想，早睡早起，多喝热水。\n\n道骨仙风便是大冷天也拿着羽扇，仪态很重要，心态更重要。\n\n情绪良好，长命百岁，毕竟“生死之前无大事”。",
+        "likes": [
+          {
+            "icon": "/img/item/鹤长生书法组.webp",
+            "name": "鹤长生书法组",
+            "detail": "时时练习书法，时时自省吾身。\n若是没有了鹤长生书法组，\n我也不知如何……写长生。"
+          },
+          {
+            "icon": "/img/item/地三鲜.webp",
+            "name": "地三鲜",
+            "detail": "若是不知今日吃什么，\n简单——\n整一锅地三鲜满足所有营养。"
+          },
+          {
+            "icon": "/img/item/得闲茶炉.webp",
+            "name": "得闲茶炉",
+            "detail": "多喝热水，自然需要用得闲茶炉将水烧开，\n自然放凉至三十五度到四十度，\n这样最接近人体体温，喝着不刺激肠胃。"
+          }
+        ],
+        "goodwill": [
+          {
+            "icon": "",
+            "name": "白色",
+            "detail": "黑与白，阴与阳，\n乾坤初定，循环往复。\n白色，自然是我的喜好。"
+          },
+          {
+            "icon": "",
+            "name": "黑色",
+            "detail": "黑与白，是与非，善与恶，\n万事万物，于自然中对立统一。\n黑色，自然是我的喜好。"
+          },
+          {
+            "icon": "",
+            "name": "甜点",
+            "detail": "甜点糖分颇高，\n对身体多少有些负担。\n但偶尔，偶尔整点吃，应该……无妨！"
+          },
+          {
+            "icon": "",
+            "name": "浴缸",
+            "detail": "晨起泡药浴神清气爽，\n睡前泡药浴活血助眠，\n家中有浴缸自然会便宜许多。"
+          },
+          {
+            "icon": "",
+            "name": "水景",
+            "detail": "儿时的家依着河流湖泊，\n家里人自然会整许多水景，\n有时水面上，比陆地上还热闹。"
+          }
+        ],
+        "dislikes": [
+          {
+            "icon": "",
+            "name": "含鱼",
+            "detail": "仙道贵生，无量度人。\n一切血性之物皆有灵，可修道成仙。\n菜肴里含鱼，我是不吃的。"
+          },
+          {
+            "icon": "",
+            "name": "含海鲜",
+            "detail": "仙道贵生，无量度人。\n一切血性之物皆有灵，可修道成仙。\n菜肴里含海鲜，我是不吃的。"
+          }
+        ],
+        "about": [
+          {
+            "name": "三测未公布",
+            "icon": "",
+            "detail": "该友邻的能力尚未知晓。",
+            "ability": "",
+            "abilityText": ""
+          }
+        ]
+      }
+    }
+  ],
+  "icons": {}
 }

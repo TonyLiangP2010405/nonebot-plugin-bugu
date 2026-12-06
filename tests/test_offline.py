@@ -24,37 +24,39 @@ async def test_first_recipe_catalog_works_without_network() -> None:
         await client.aclose()
 
 
-async def test_all_catalogs_remain_available_after_failed_refresh() -> None:
-    client = BuguClient(
-        api_base=DEFAULT_API_BASE,
-        transport=httpx.MockTransport(lambda request: httpx.Response(503)),
-    )
+async def test_default_refresh_reloads_all_catalogs_without_network() -> None:
+    requests = []
+
+    def unavailable(request: httpx.Request) -> httpx.Response:
+        requests.append(request.url)
+        return httpx.Response(503)
+
+    client = BuguClient(api_base=DEFAULT_API_BASE, transport=httpx.MockTransport(unavailable))
     try:
-        with pytest.raises(BuguError, match="503"):
-            await client.preload_all(force=True)
-        data = await client.preload_all()
+        data = await client.preload_all(force=True)
         assert data["recipes"].find_exact("烤米布丁")
         assert data["starsea"].find_map("H83")
         assert data["neighbors"].find("云果")
         assert data["flowers"].find_flower("白矮牵牛")
+        assert not requests
     finally:
         await client.aclose()
 
 
-async def test_queries_keep_last_successful_refresh(recipes_payload) -> None:
+async def test_custom_source_keeps_last_successful_refresh(recipes_payload) -> None:
     available = True
 
     def respond(request: httpx.Request) -> httpx.Response:
-        assert request.url.params["set"] == "beta"
+        assert request.url.path == "/api/bootstrap"
         return httpx.Response(200, json=recipes_payload) if available else httpx.Response(503)
 
     client = BuguClient(
-        api_base=DEFAULT_API_BASE, data_ttl=0, transport=httpx.MockTransport(respond),
+        api_base="https://example.test",
+        data_ttl=3600,
+        transport=httpx.MockTransport(respond),
     )
     try:
-        local = await client.get_recipes()
-        refreshed = await client.get_recipes(force=True)
-        assert refreshed is not local
+        refreshed = await client.get_recipes()
         assert refreshed.count == 10
         available = False
         with pytest.raises(BuguError, match="503"):
@@ -64,7 +66,7 @@ async def test_queries_keep_last_successful_refresh(recipes_payload) -> None:
         await client.aclose()
 
 
-async def test_image_requests_skip_unreachable_default_site() -> None:
+async def test_unknown_image_skips_unreachable_default_site() -> None:
     paths = []
 
     def unreachable(request: httpx.Request) -> httpx.Response:
@@ -73,9 +75,7 @@ async def test_image_requests_skip_unreachable_default_site() -> None:
 
     client = BuguClient(api_base=DEFAULT_API_BASE, transport=httpx.MockTransport(unreachable))
     try:
-        with pytest.raises(BuguError, match="连不上"):
-            await client.get_recipes(force=True)
-        assert await client.get_image(DEFAULT_API_BASE + "/media/recipe.png") is None
-        assert paths == ["/api/bootstrap", "/api/bootstrap"]
+        assert await client.get_image(DEFAULT_API_BASE + "/media/not-bundled.png") is None
+        assert not paths
     finally:
         await client.aclose()

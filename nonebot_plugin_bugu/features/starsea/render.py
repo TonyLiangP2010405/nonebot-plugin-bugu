@@ -236,7 +236,8 @@ def render_point_card(
     from PIL import Image, ImageDraw
 
     pad = 36
-    banner_h = 200
+    banner = open_image(header_bytes, "点位头图")
+    banner_h = 200 if banner is not None else 0
     groups = _point_groups(data, point)
     columns = 6
     tile_w = (width - pad * 2) // columns
@@ -244,7 +245,6 @@ def render_point_card(
     section_gap = 26
     target_w = width - pad * 2
 
-    banner = open_image(header_bytes, "点位头图")
     if banner is not None and banner.width and banner.height:
         banner_h = max(150, min(300, round(target_w * banner.height / banner.width)))
 
@@ -268,24 +268,9 @@ def render_point_card(
         draw.rounded_rectangle(
             [pad, pad, pad + target_w - 1, pad + banner_h - 1], 16, outline=LINE, width=2
         )
-    else:
-        draw.rounded_rectangle(
-            [pad, pad, width - pad - 1, pad + banner_h - 1],
-            16,
-            fill=TILE_BG,
-            outline=LINE,
-            width=2,
-        )
-        draw.text(
-            (width / 2, pad + banner_h / 2),
-            point.type_name or "点位",
-            font=font_set.get(30, True),
-            fill=DIM,
-            anchor="mm",
-        )
 
     # ---- 标题
-    cursor = pad + banner_h + 18
+    cursor = pad + banner_h + (18 if banner is not None else 0)
     title_font = font_set.get(38, True)
     title = sea_map.display_name if point.is_station else point.name
     title = fit_text(draw, title, title_font, target_w - 170)
@@ -632,7 +617,7 @@ def render_species_catalog(
         if page < total_pages
         else "已到最后一页"
     )
-    draw.text((pad, footer_y + 14), "数据来源：布谷工具箱 · bugu.nsun200512.cc", font=font_set.get(15), fill=FAINT)
+    draw.text((pad, footer_y + 14), "数据来源：公开游戏图鉴", font=font_set.get(15), fill=FAINT)
     draw.text((width - pad, footer_y + 14), footer_hint, font=font_set.get(15), fill=FAINT, anchor="rt")
     return flatten(content, width)
 
@@ -762,7 +747,7 @@ def render_points_card(
 
     footer_y = cursor + 6
     draw.line([(pad, footer_y), (width - pad, footer_y)], fill=LINE, width=1)
-    draw.text((pad, footer_y + 14), "数据来源：布谷工具箱 · bugu.nsun200512.cc", font=font_set.get(15), fill=FAINT)
+    draw.text((pad, footer_y + 14), "数据来源：公开游戏图鉴", font=font_set.get(15), fill=FAINT)
     draw.text(
         (width - pad, footer_y + 14),
         f"点位详情：/星海点位 {(next((pt for pt in points if pt.species_ids), points[0]).name if points else '')}",
@@ -841,5 +826,5 @@ def render_kind_index(
 
     footer_y = top + len(kinds) * row_h + 4
     draw.line([(pad, footer_y), (width - pad, footer_y)], fill=LINE, width=1)
-    draw.text((pad, footer_y + 14), "数据来源：布谷工具箱 · bugu.nsun200512.cc", font=font_set.get(15), fill=FAINT)
+    draw.text((pad, footer_y + 14), "数据来源：公开游戏图鉴", font=font_set.get(15), fill=FAINT)
     return flatten(content, width)

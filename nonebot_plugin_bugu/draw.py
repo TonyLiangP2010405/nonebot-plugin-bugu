@@ -47,7 +47,7 @@ GRADE_COLORS = {
 }
 GRADE_UNKNOWN = (158, 154, 139)
 
-SOURCE_TEXT = "数据来源：布谷工具箱 · bugu.nsun200512.cc"
+SOURCE_TEXT = "数据来源：公开游戏图鉴"
 
 
 class DrawError(RuntimeError):

@@ -7,7 +7,6 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
 from ...values import absolute_url, as_int, as_optional_int, as_str, as_str_list, clean_text
-from .catalog import complete_recipes
 
 
 @dataclass
@@ -323,7 +322,7 @@ def parse_recipes(payload: Dict[str, Any], base: str) -> RecipeBook:
                 k: absolute_url(base, as_str(v)) for k, v in value.items() if isinstance(v, str)
             }
 
-    rows, completed = complete_recipes(payload, [row for row in raw_recipes if isinstance(row, dict)])
+    rows = [row for row in raw_recipes if isinstance(row, dict)]
     book = RecipeBook(
         recipes=[parse_recipe(row, base) for row in rows],
         filters=_parse_filters(payload.get("filters"), base),
@@ -334,8 +333,7 @@ def parse_recipes(payload: Dict[str, Any], base: str) -> RecipeBook:
         assets=assets,
         version=as_str(payload.get("version")),
     )
-    if completed:
-        book.aliases.setdefault("鸡蛋", "蛋")
-        book.aliases.setdefault("牛奶", "奶")
-        _update_filters(book)
+    book.aliases.setdefault("鸡蛋", "蛋")
+    book.aliases.setdefault("牛奶", "奶")
+    _update_filters(book)
     return book

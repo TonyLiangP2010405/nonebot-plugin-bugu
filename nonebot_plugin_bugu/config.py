@@ -2,7 +2,7 @@
 
 所有字段都可以在 NoneBot 项目的 ``.env`` 里用大写字段名覆盖，例如::
 
-    BUGU_API_BASE=https://bugu.nsun200512.cc
+    BUGU_API_BASE=https://example.com
     BUGU_IMAGE_ENABLED=true
 """
 
@@ -10,15 +10,16 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field, field_validator
 
-DEFAULT_API_BASE = "https://bugu.nsun200512.cc"
+DEFAULT_API_BASE = "https://www.bugubook.cn"
+LEGACY_API_BASE = "https://bugu.nsun200512.cc"
 
 
 class Config(BaseModel):
-    """星海地图插件配置。"""
+    """布谷工具箱插件配置。"""
 
     bugu_api_base: str = Field(
         default=DEFAULT_API_BASE,
-        description="布谷工具箱站点地址（数据接口 + 图片都从这里取）",
+        description="自定义兼容接口地址；默认值使用随包图鉴与图片",
     )
     bugu_request_timeout: float = Field(
         default=15.0,
@@ -65,7 +66,9 @@ class Config(BaseModel):
     @classmethod
     def _normalize_base(cls, value: str) -> str:
         value = (value or "").strip().rstrip("/")
-        return value or DEFAULT_API_BASE
+        if not value or value == LEGACY_API_BASE:
+            return DEFAULT_API_BASE
+        return value
 
     @field_validator("bugu_request_timeout")
     @classmethod

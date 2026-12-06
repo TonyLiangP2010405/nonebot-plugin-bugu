@@ -1,14 +1,10 @@
-"""布谷工具箱接口客户端：拉数据、下图片、做缓存。
+"""图鉴数据、图片与缓存的统一入口。
 
-四个模块共用一套连接池和磁盘图片缓存：
+默认配置使用随包快照和随包图片，强制刷新只会重新载入快照，不访问网络。
+自定义 ``bugu_api_base`` 可接入兼容的 bootstrap / starsea / neighbors / flowers
+接口；此时数据按 TTL 缓存，远程图片按 URL 的 SHA-1 落盘。
 
-* ``/api/bootstrap``  → 菜谱
-* ``/api/starsea``    → 星海地图
-* ``/api/neighbors``  → 友邻备忘
-* ``/api/flowers``    → 鲜花培育
-
-默认源的查询优先使用后台刷新结果，首次刷新前读取随包数据；图片按 URL 的 sha1 落盘。
-所有网络异常收敛成 :class:`BuguError`，带可以直接发给用户的中文说明。
+网络异常统一收敛成可以直接提示用户的 :class:`BuguError`。
 """
 
 from __future__ import annotations
@@ -29,6 +25,7 @@ from .features.recipes.data import RecipeBook, parse_recipes
 from .features.starsea.data import StarSeaData, parse_starsea
 
 CATALOG_DIR = Path(__file__).parent / "catalog"
+BUNDLED_IMAGE_DIR = Path(__file__).parent / "assets"
 
 DEFAULT_USER_AGENT = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
@@ -204,13 +201,16 @@ class BuguClient:
         force: bool = False,
     ) -> Any:
         entry = self._cache.get(key)
-        if not force and self.api_base == DEFAULT_API_BASE:
-            if entry is not None:
+        if self.api_base == DEFAULT_API_BASE:
+            if not force and entry is not None:
                 return entry[1]
-            if key not in self._bundled:
+            if force or key not in self._bundled:
                 snapshot = CATALOG_DIR / f"offline_{key}.json"
                 self._bundled[key] = parser(json.loads(snapshot.read_text(encoding="utf-8")), self.api_base)
-            return self._bundled[key]
+            value = self._bundled[key]
+            if force:
+                self._cache[key] = (time.monotonic(), value)
+            return value
 
         if not force and entry is not None and time.monotonic() - entry[0] < self.data_ttl:
             return entry[1]
@@ -234,8 +234,7 @@ class BuguClient:
         return await self._cached("starsea", "/api/starsea", parse_starsea, force=force)
 
     async def get_recipes(self, *, force: bool = False) -> RecipeBook:
-        path = "/api/bootstrap?set=beta" if self.api_base == DEFAULT_API_BASE else "/api/bootstrap"
-        return await self._cached("recipes", path, parse_recipes, force=force)
+        return await self._cached("recipes", "/api/bootstrap", parse_recipes, force=force)
 
     async def get_neighbors(self, *, force: bool = False) -> NeighborBook:
         return await self._cached("neighbors", "/api/neighbors", parse_neighbors, force=force)
@@ -261,7 +260,7 @@ class BuguClient:
     # ---------------------------------------------------------------- 图片
 
     async def get_image(self, url: str) -> Optional[bytes]:
-        """取一张图片，优先磁盘缓存；失败返回 ``None``（渲染端会画占位）。"""
+        """优先读取运行缓存和随包图片；失败返回 ``None`` 让渲染端降级。"""
         if not url:
             return None
         cache = self.image_cache
@@ -269,13 +268,16 @@ class BuguClient:
             cached = cache.read(url)
             if cached is not None:
                 return cached
+        bundled = ImageCache(BUNDLED_IMAGE_DIR, 0).read(url)
+        if bundled is not None:
+            return bundled
 
         async with self._lock(f"image:{url}"):
             if cache is not None:
                 cached = cache.read(url)
                 if cached is not None:
                     return cached
-            if self._origin_unreachable and url.startswith(DEFAULT_API_BASE + "/"):
+            if self.api_base == DEFAULT_API_BASE:
                 return cache.read(url, ignore_ttl=True) if cache is not None else None
             try:
                 data = await self._get_bytes(url)

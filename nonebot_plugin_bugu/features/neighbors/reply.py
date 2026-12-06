@@ -37,7 +37,7 @@ def list_text(book: NeighborBook) -> str:
         if profile.birthday:
             parts.append(profile.birthday)
         if neighbor.source_note:
-            parts.append("连接测试档案")
+            parts.append("补充档案")
         lines.append("· " + " · ".join(parts))
     lines.append("")
     lines.append(usage("友邻 <名字> 查看档案，例如 友邻 云果"))

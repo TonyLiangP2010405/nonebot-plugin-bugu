@@ -414,7 +414,7 @@ def render_recipe_catalog(
         if page < total_pages
         else "已到最后一页"
     )
-    draw.text((pad, footer_y + 14), "数据来源：布谷工具箱 · bugu.nsun200512.cc", font=font_set.get(15), fill=FAINT)
+    draw.text((pad, footer_y + 14), "数据来源：公开游戏图鉴", font=font_set.get(15), fill=FAINT)
     draw.text((width - pad, footer_y + 14), footer_hint, font=font_set.get(15), fill=FAINT, anchor="rt")
     return flatten(content, width)
 
