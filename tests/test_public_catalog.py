@@ -33,7 +33,7 @@ async def test_public_recipe_lookup_uses_supplement():
 
     client = BuguClient(api_base=DEFAULT_API_BASE, transport=httpx.MockTransport(respond))
     try:
-        book = await client.get_recipes()
+        book = await client.get_recipes(force=True)
     finally:
         await client.aclose()
 

@@ -7,7 +7,7 @@
 * ``/api/neighbors``  → 友邻备忘
 * ``/api/flowers``    → 鲜花培育
 
-数据按 ``bugu_data_cache_ttl`` 缓存在内存；图片按 URL 的 sha1 落盘。
+默认源的查询优先使用后台刷新结果，首次刷新前读取随包数据；图片按 URL 的 sha1 落盘。
 所有网络异常收敛成 :class:`BuguError`，带可以直接发给用户的中文说明。
 """
 
@@ -27,6 +27,8 @@ from .features.flowers.data import FlowerBook, parse_flowers
 from .features.neighbors.data import NeighborBook, parse_neighbors
 from .features.recipes.data import RecipeBook, parse_recipes
 from .features.starsea.data import StarSeaData, parse_starsea
+
+CATALOG_DIR = Path(__file__).parent / "catalog"
 
 DEFAULT_USER_AGENT = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
@@ -122,6 +124,8 @@ class BuguClient:
         # 客户端如果在没有运行循环时被创建就麻烦了。
         self._locks: Dict[str, asyncio.Lock] = {}
         self._cache: Dict[str, Tuple[float, Any]] = {}
+        self._bundled: Dict[str, Any] = {}
+        self._origin_unreachable = False
 
     # ------------------------------------------------------------ 生命周期
 
@@ -158,9 +162,12 @@ class BuguClient:
 
     async def _get_bytes(self, url: str) -> bytes:
         last_error: Optional[Exception] = None
+        is_default_origin = self.api_base == DEFAULT_API_BASE and url.startswith(DEFAULT_API_BASE + "/")
         for attempt in range(2):
             try:
                 response = await self._http().get(url)
+                if is_default_origin:
+                    self._origin_unreachable = False
                 if response.status_code == 429:
                     raise BuguError("布谷工具箱请求太频繁了（HTTP 429），过一会儿再试")
                 if response.status_code >= 400:
@@ -174,6 +181,8 @@ class BuguClient:
                 last_error = exc
             if attempt == 0:
                 await asyncio.sleep(0.6)
+        if is_default_origin:
+            self._origin_unreachable = True
         raise BuguError("连不上布谷工具箱（网络超时或站点不可达）", detail=str(last_error or ""))
 
     async def _get_json(self, path: str) -> Any:
@@ -194,9 +203,16 @@ class BuguClient:
         *,
         force: bool = False,
     ) -> Any:
-        now = time.monotonic()
         entry = self._cache.get(key)
-        if not force and entry is not None and now - entry[0] < self.data_ttl:
+        if not force and self.api_base == DEFAULT_API_BASE:
+            if entry is not None:
+                return entry[1]
+            if key not in self._bundled:
+                snapshot = CATALOG_DIR / f"offline_{key}.json"
+                self._bundled[key] = parser(json.loads(snapshot.read_text(encoding="utf-8")), self.api_base)
+            return self._bundled[key]
+
+        if not force and entry is not None and time.monotonic() - entry[0] < self.data_ttl:
             return entry[1]
 
         async with self._lock(f"data:{key}"):
@@ -228,7 +244,7 @@ class BuguClient:
         return await self._cached("flowers", "/api/flowers", parse_flowers, force=force)
 
     async def preload_all(self, *, force: bool = False) -> Dict[str, Any]:
-        """一次把四套数据都拉一遍（超管刷新用）。"""
+        """取得四套数据；force=True 时从源站刷新。"""
         stars, recipes, neighbors, flowers = await asyncio.gather(
             self.get_starsea(force=force),
             self.get_recipes(force=force),
@@ -259,6 +275,8 @@ class BuguClient:
                 cached = cache.read(url)
                 if cached is not None:
                     return cached
+            if self._origin_unreachable and url.startswith(DEFAULT_API_BASE + "/"):
+                return cache.read(url, ignore_ttl=True) if cache is not None else None
             try:
                 data = await self._get_bytes(url)
             except BuguError:
