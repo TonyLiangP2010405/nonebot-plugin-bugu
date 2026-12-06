@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Dict, Iterator, List, Optional, Tuple
 
+from ...config import DEFAULT_API_BASE
 from ...values import (
     absolute_url,
     as_float,
@@ -14,6 +15,32 @@ from ...values import (
     as_str_list,
     grade_text,
 )
+
+POINT_ALIASES = {
+    "H83": {
+        "滩岸小憩之屿": ("海岸小憩之屿",),
+        "湖心屿": ("转角湖心露屿",),
+        "秋风屿": ("金秋麦浪之屿",),
+        "篝夜屿": ("篝话之屿",),
+        "灰矿屿": ("灰矿之屿",),
+        "双滩屿": ("心海之屿",),
+        "蒜园屿": ("识蒜之屿",),
+        "竹夜屿": ("竹夜之屿",),
+    },
+    "T31": {
+        "果园屿": ("火龙果乡之屿",),
+        "夜岸屿": ("望洋之屿",),
+        "矿谷屿": ("矿谷之屿",),
+        "高瀑屿": ("流瀑之屿",),
+        "小罐屿": ("陶罐之屿",),
+        "掌刺屿": ("仙人忘星之屿",),
+        "栅栏屿": ("栅栏小圈之屿",),
+        "陶罐花池露屿": ("陶罐花池之屿",),
+    },
+}
+
+TREE_PRODUCTS = {"竹子": "竹笋", "仙人掌": "仙人掌果"}
+SNOW_SEASON_NOTE = "国服首期沐雪季于 2026-12-11 开放。点位和产出为连接测试记录，公测实况待核对。"
 
 
 @dataclass
@@ -80,6 +107,8 @@ class SeaPoint:
     header: str = ""
     note: str = ""
     hide_flower_state: bool = False
+    aliases: List[str] = field(default_factory=list)
+    products: List[str] = field(default_factory=list)
 
     @property
     def is_station(self) -> bool:
@@ -199,6 +228,7 @@ def parse_point(raw: Dict[str, Any], base: str) -> SeaPoint:
         header=absolute_url(base, as_str(raw.get("header"))),
         note=as_str(raw.get("note")),
         hide_flower_state=bool(raw.get("hideFlowerState")),
+        aliases=as_str_list(raw.get("aliases")),
     )
 
 
@@ -259,9 +289,32 @@ def parse_starsea(payload: Dict[str, Any], base: str) -> StarSeaData:
         if isinstance(value, str)
     }
 
-    return StarSeaData(
+    data = StarSeaData(
         maps=[parse_map(m, base) for m in raw_maps if isinstance(m, dict)],
         species=species,
         types=types,
         assets=assets,
     )
+    if base.rstrip("/") == DEFAULT_API_BASE:
+        _apply_islet_updates(data)
+    return data
+
+
+def _apply_islet_updates(data: StarSeaData) -> None:
+    trees = {species.name: species.id for species in data.species.values() if species.kind == "树木"}
+    for sea_map in data.maps:
+        if sea_map.code == "H84" and not sea_map.note:
+            sea_map.note = SNOW_SEASON_NOTE
+        aliases = POINT_ALIASES.get(sea_map.code, {})
+        for point in sea_map.points:
+            for current, alternatives in aliases.items():
+                names = (current, *alternatives)
+                if point.name in names:
+                    point.aliases = list(dict.fromkeys([*point.aliases, *(name for name in names if name != point.name)]))
+                    break
+            if sea_map.code == "H83" and point.name in {"灰矿屿", "灰矿之屿"} and {"苹果树", "李树"} <= trees.keys():
+                point.trees = ["李树" if tree == "苹果树" else tree for tree in point.trees]
+                point.species_ids = list(dict.fromkeys(
+                    trees["李树"] if item == trees["苹果树"] else item for item in point.species_ids
+                ))
+            point.products = [TREE_PRODUCTS[tree] for tree in point.trees if tree in TREE_PRODUCTS]

@@ -31,6 +31,7 @@ def species_text(book: FlowerBook, species: str) -> str:
     area = book.area_of(species)
     if area:
         lines.append(f"产地：{area}")
+    lines.append(book.growing_note(species))
 
     if recipes:
         lines.append("")
@@ -39,10 +40,14 @@ def species_text(book: FlowerBook, species: str) -> str:
             lines.append(
                 f"· {recipe.parent1} × {recipe.parent2} → {recipe.result}（{recipe.grade}）"
             )
+            if recipe.result in book.parent_notes:
+                lines.append(f"  {book.parent_notes[recipe.result]}")
+    else:
+        lines.append("培育配方待核实。")
     if flowers:
         lines.append("")
         lines.append("全部花色：")
-        lines.append("、".join(f"{f.name}({f.grade})" for f in flowers))
+        lines.append("、".join(f"{f.name}({f.grade})" if f.grade else f.name for f in flowers))
     return "\n".join(lines)
 
 
@@ -61,19 +66,22 @@ def flower_text(book: FlowerBook, flower: Flower) -> str:
     recipe = book.parent_recipe(flower.name)
     if recipe is not None:
         lines.append(f"培育：{recipe.parent1} × {recipe.parent2} → {recipe.result}")
-    elif book.is_star_seed(flower.species):
-        lines.append("培育：基础花，需通过星海探索获得花株/花种")
+        if flower.name in book.parent_notes:
+            lines.append(book.parent_notes[flower.name])
+    elif flower.grade == "C":
+        lines.append(book.growing_note(flower.species))
     else:
-        lines.append("培育：基础花，野外采集，不能培育得到")
+        lines.append("培育亲本及获取途径待核实。")
 
     children = book.child_recipes(flower.name)
     if children:
         lines.append("用于培育：")
         for child in children:
+            note = "（亲本待核实）" if child.result in book.parent_notes else ""
             if child.is_self_cross:
-                lines.append(f"· {child.result}（{child.parent1} 自交）")
+                lines.append(f"· {child.result}（{child.parent1} 自交）{note}")
             else:
-                lines.append(f"· {child.parent1} × {child.parent2} → {child.result}")
+                lines.append(f"· {child.parent1} × {child.parent2} → {child.result}{note}")
     return "\n".join(lines)
 
 

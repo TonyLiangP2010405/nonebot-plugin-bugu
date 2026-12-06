@@ -230,10 +230,7 @@ def render_flower_card(
     draw.text((pad, cursor), meta, font=font_set.get(17), fill=DIM)
     cursor += 30
 
-    if book.is_star_seed(species):
-        note = "该类型花种的基础花需通过星海探索获得其花株/花种"
-    else:
-        note = "C 等级的基础花可以野外采集，其余花色靠配方培育"
+    note = book.growing_note(species)
     draw.text((pad, cursor), note, font=font_set.get(15), fill=FAINT)
     cursor += 36
 
@@ -253,6 +250,13 @@ def render_flower_card(
                 content, draw, recipe, images, grades, pad, cursor, width - pad * 2, font_set
             )
             cursor += 106
+        flagged = [recipe.result for recipe in recipes if recipe.result in book.parent_notes]
+        if flagged:
+            draw.text(
+                (pad, cursor), "亲本待公测复核：" + "、".join(flagged),
+                font=font_set.get(16), fill=FAINT,
+            )
+            cursor += 24
         cursor += 18
     else:
         draw.text((pad, cursor), "这个品种暂时没有培育配方。", font=font_set.get(16), fill=DIM)

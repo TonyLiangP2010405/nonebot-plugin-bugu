@@ -5,7 +5,29 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
+from ...config import DEFAULT_API_BASE
 from ...values import absolute_url, as_int, as_str, clean_text
+
+PETUNIA_COLORS = {
+    "白矮牵牛": "白色",
+    "紫矮牵牛": "紫色",
+    "红矮牵牛": "红色",
+    "浅紫矮牵牛": "紫色",
+    "浅蓝矮牵牛": "蓝色",
+    "朝颜矮牵牛": "",
+}
+
+PARENT_NOTES = {
+    "雀黄朱顶红": "公测攻略的示意图与文字亲本不同，需游戏内复核。",
+    "黑绒月季": "公测攻略的示意图与文字亲本不同，需游戏内复核。",
+    "玉金美人蕉": "公测攻略的示意图与文字亲本不同，需游戏内复核。",
+    "奶桃小丽花": "现有资料列出的亲本不一致，需游戏内复核。",
+    "黑绒紫罗兰": "现有资料列出的亲本不一致，需游戏内复核。",
+    "香槟美人蕉": "现有资料列出的亲本不一致，需游戏内复核。",
+    "霞粉大花马齿苋": "现有资料列出的亲本不一致，需游戏内复核。",
+    "炽霞大花马齿苋": "现有资料列出的亲本不一致，需游戏内复核。",
+    "寒霜冰凌花": "现有资料列出的亲本不一致，需游戏内复核。",
+}
 
 
 @dataclass
@@ -53,6 +75,7 @@ class FlowerBook:
     flowers: List[Flower]
     recipes: List[FlowerRecipe]
     grades: List[str] = field(default_factory=list)
+    parent_notes: Dict[str, str] = field(default_factory=dict)
 
     # ------------------------------------------------------------ 查询
 
@@ -110,6 +133,15 @@ class FlowerBook:
     def is_star_seed(self, species: str) -> bool:
         return self.area_of(species).startswith("星海花种")
 
+    def growing_note(self, species: str) -> str:
+        if species == "冰凌花" and self.is_star_seed(species):
+            return "基础花株和花种见沐雪季星海资料，国服首期于 2026-12-11 开放。"
+        if self.is_star_seed(species):
+            return "基础花株和花种来自星海探索。"
+        if self.area_of(species):
+            return "基础花可野外采集，解锁后也可在对应星球的格连商店购买花种。"
+        return "产地和花种获取途径待核实。"
+
 
 def parse_flowers(payload: Dict[str, Any], base: str) -> FlowerBook:
     if not isinstance(payload, dict):
@@ -156,9 +188,29 @@ def parse_flowers(payload: Dict[str, Any], base: str) -> FlowerBook:
         if isinstance(item, dict) and clean_text(item.get("result"))
     ]
 
-    return FlowerBook(
+    book = FlowerBook(
         species=species,
         flowers=flowers,
         recipes=recipes,
         grades=[as_str(g) for g in payload.get("grades") or []],
     )
+    if base.rstrip("/") == DEFAULT_API_BASE:
+        _supplement_flowers(book)
+    return book
+
+
+def _supplement_flowers(book: FlowerBook) -> None:
+    existing_names = {flower.name for flower in book.flowers}
+    next_id = max((flower.id for flower in book.flowers), default=0) + 1
+    for offset, (name, color) in enumerate(PETUNIA_COLORS.items()):
+        if name not in existing_names:
+            book.flowers.append(Flower(
+                id=next_id + offset, name=name, species="矮牵牛", color=color,
+                grade="", area="", sort=offset, icon="", has_icon=False,
+            ))
+    counts = {item.name: item for item in book.species}
+    if "矮牵牛" not in counts:
+        book.species.append(FlowerSpecies("矮牵牛", len(book.flowers_of("矮牵牛"))))
+    else:
+        counts["矮牵牛"].count = len(book.flowers_of("矮牵牛"))
+    book.parent_notes.update(PARENT_NOTES)

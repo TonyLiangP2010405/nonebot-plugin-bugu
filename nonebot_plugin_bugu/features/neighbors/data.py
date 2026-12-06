@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
+from ...config import DEFAULT_API_BASE
 from ...values import absolute_url, as_str, clean_text
 
 
@@ -55,6 +56,7 @@ class Neighbor:
     portrait: str
     avatar: str
     profile: NeighborProfile
+    source_note: str = ""
 
 
 @dataclass
@@ -122,6 +124,7 @@ def parse_neighbor(raw: Dict[str, Any], base: str) -> Neighbor:
         portrait=absolute_url(base, as_str(raw.get("portrait"))),
         avatar=absolute_url(base, as_str(raw.get("avatar"))),
         profile=profile,
+        source_note=clean_text(raw.get("sourceNote")),
     )
 
 
@@ -137,7 +140,41 @@ def parse_neighbors(payload: Dict[str, Any], base: str) -> NeighborBook:
         for key, value in (payload.get("icons") or {}).items()
         if isinstance(value, str)
     }
-    return NeighborBook(
-        neighbors=[parse_neighbor(item, base) for item in raw_list if isinstance(item, dict)],
-        icons=icons,
-    )
+    neighbors = [parse_neighbor(item, base) for item in raw_list if isinstance(item, dict)]
+    if base.rstrip("/") == DEFAULT_API_BASE:
+        _supplement_neighbors(neighbors, base)
+    return NeighborBook(neighbors=neighbors, icons=icons)
+
+
+def _supplement_neighbors(neighbors: List[Neighbor], base: str) -> None:
+    profiles = {neighbor.name: neighbor.profile for neighbor in neighbors}
+    harpeno = profiles.get("哈佩诺")
+    if harpeno and "观穹望远镜" not in {entry.name for entry in harpeno.likes}:
+        harpeno.likes.append(NeighborEntry(
+            name="观穹望远镜", icon="", detail="社区送礼记录，公测游戏内待复核。", ability="", ability_text="",
+        ))
+
+    note = "连接测试档案。公测可用性、入住条件和赠礼偏好待实测。"
+    if "幻雪" not in profiles:
+        neighbors.append(parse_neighbor({
+            "name": "幻雪",
+            "sourceNote": note,
+            "profile": {
+                "origin": "诺森",
+                "birthday": "9月9日",
+                "job": "研习神秘学",
+                "likes": [{"name": "琉璃水果派"}],
+                "goodwill": [{"name": name} for name in ("蝴蝶", "书架", "书桌", "紫色")],
+            },
+        }, base))
+    if "纳蕾娜" not in profiles:
+        neighbors.append(parse_neighbor({
+            "name": "纳蕾娜",
+            "sourceNote": note,
+            "profile": {
+                "birthday": "6月8日",
+                "job": "谱曲师",
+                "goodwill": [{"name": name} for name in ("浴缸", "淋浴设施", "蓝色", "艺术")],
+                "dislikes": [{"name": "辣椒类"}, {"name": "时钟"}],
+            },
+        }, base))

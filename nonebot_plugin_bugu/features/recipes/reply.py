@@ -25,6 +25,9 @@ from .search import (
 
 def stats_text(book: RecipeBook) -> str:
     lines = [f"菜谱 · 共 {book.count} 道", ""]
+    named = sum(bool(recipe.name and recipe.specified) for recipe in book.recipes)
+    if named != book.count:
+        lines.append(f"已知菜名 {named} 道 · {book.count - named} 个编号待确认")
     type_options = book.filters.get("type") or []
     if type_options:
         lines.append("按类型：" + "、".join(f"{o.value} {o.count}" for o in type_options))
@@ -256,7 +259,8 @@ async def reply_recipes(arg: str, env: ReplyEnv) -> Reply:
     random_word = next((word for word in RANDOM_WORDS if arg.startswith(word)), "")
     if random_word:
         spec = arg[len(random_word) :].strip()
-        pool = [hit.recipe for hit in search(book, spec)[0]] if spec else list(book.recipes)
+        candidates = [hit.recipe for hit in search(book, spec)[0]] if spec else book.recipes
+        pool = [recipe for recipe in candidates if recipe.name and recipe.specified]
         if not pool:
             return f"没找到符合「{spec}」的菜谱，换个条件试试。"
         return await _recipe_reply(book, random.choice(pool), env)

@@ -22,6 +22,7 @@ from typing import Any, Callable, Dict, Optional, Tuple
 
 import httpx
 
+from .config import DEFAULT_API_BASE
 from .features.flowers.data import FlowerBook, parse_flowers
 from .features.neighbors.data import NeighborBook, parse_neighbors
 from .features.recipes.data import RecipeBook, parse_recipes
@@ -217,7 +218,8 @@ class BuguClient:
         return await self._cached("starsea", "/api/starsea", parse_starsea, force=force)
 
     async def get_recipes(self, *, force: bool = False) -> RecipeBook:
-        return await self._cached("recipes", "/api/bootstrap", parse_recipes, force=force)
+        path = "/api/bootstrap?set=beta" if self.api_base == DEFAULT_API_BASE else "/api/bootstrap"
+        return await self._cached("recipes", path, parse_recipes, force=force)
 
     async def get_neighbors(self, *, force: bool = False) -> NeighborBook:
         return await self._cached("neighbors", "/api/neighbors", parse_neighbors, force=force)

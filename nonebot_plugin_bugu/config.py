@@ -10,12 +10,14 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field, field_validator
 
+DEFAULT_API_BASE = "https://bugu.nsun200512.cc"
+
 
 class Config(BaseModel):
     """星海地图插件配置。"""
 
     bugu_api_base: str = Field(
-        default="https://bugu.nsun200512.cc",
+        default=DEFAULT_API_BASE,
         description="布谷工具箱站点地址（数据接口 + 图片都从这里取）",
     )
     bugu_request_timeout: float = Field(
@@ -63,7 +65,7 @@ class Config(BaseModel):
     @classmethod
     def _normalize_base(cls, value: str) -> str:
         value = (value or "").strip().rstrip("/")
-        return value or "https://bugu.nsun200512.cc"
+        return value or DEFAULT_API_BASE
 
     @field_validator("bugu_request_timeout")
     @classmethod

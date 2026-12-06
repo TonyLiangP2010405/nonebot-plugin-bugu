@@ -181,6 +181,11 @@ def render_neighbor_card(
             draw, profile.intro_text, font_set.get(16), right_x, cursor, right_w,
             line_height=26, fill=(206, 212, 226), max_lines=9, paragraph_gap=True,
         )
+    if neighbor.source_note:
+        cursor += draw_paragraph(
+            draw, neighbor.source_note, font_set.get(16), right_x, cursor, right_w,
+            line_height=24, fill=DIM, max_lines=3,
+        )
 
     # ---- 分隔线
     top_height = max(portrait_h + pad, cursor - pad) + 26

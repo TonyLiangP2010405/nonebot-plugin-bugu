@@ -62,6 +62,8 @@ def map_text(data: StarSeaData, sea_map: SeaMap) -> str:
         type_name = f" · {point.type_name}" if point.type_name else ""
         count = f"（{len(species)} 种）" if species else ""
         lines.append(f"· {point.name}{type_name}{count}")
+    if sea_map.note:
+        lines.extend(("", sea_map.note))
     if sea_map.encounters:
         lines.append("")
         lines.append("本区可初次偶遇：" + "、".join(e.name for e in sea_map.encounters))
@@ -106,6 +108,8 @@ def point_text(data: StarSeaData, sea_map: SeaMap, point: SeaPoint) -> str:
             head.append("本区可初次偶遇：" + "、".join(e.name for e in sea_map.encounters))
         if point.note:
             head.append(point.note)
+        if sea_map.note:
+            head.append(sea_map.note)
         return "\n".join(head)
 
     body: List[str] = []
@@ -127,9 +131,13 @@ def point_text(data: StarSeaData, sea_map: SeaMap, point: SeaPoint) -> str:
             "· 这个点位还没有填写采集物"
         )
 
+    if point.products:
+        body.append("· 采集产物：" + "、".join(point.products))
     text = "\n".join(head + [""] + body)
     if point.note:
         text += f"\n\n{point.note}"
+    if sea_map.note:
+        text += f"\n\n{sea_map.note}"
     return text
 
 
@@ -286,6 +294,8 @@ def species_text(data: StarSeaData, species: Species, limit: int = 10) -> str:
             lines.append(f"· {point.name}（{sea_map.display_name}）")
         if len(places) > limit:
             lines.append(f"…… 还有 {len(places) - limit} 个点位")
+        if species.kind in {"昆虫", "河鱼", "海鱼", "海岸生物"}:
+            lines.append("生物随星屿状态和刷新变化，所列点位为可能出没地点。")
     else:
         lines.append("暂时没有点位收录这个物种。")
     return "\n".join(lines)
@@ -312,6 +322,7 @@ def search_text(
         else:
             lines.append("   点位名命中")
     lines.append("")
+    lines.append("生物随星屿状态和刷新变化，命中点位代表可能出现。")
     lines.append(usage("星海点位 <点位名> 查看详情"))
     return "\n".join(lines)
 

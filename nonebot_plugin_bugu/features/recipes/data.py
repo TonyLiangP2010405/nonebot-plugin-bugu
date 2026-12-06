@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
 from ...values import absolute_url, as_int, as_optional_int, as_str, as_str_list, clean_text
+from .catalog import complete_recipes
 
 
 @dataclass
@@ -262,6 +264,26 @@ def _parse_filters(raw: Any, base: str) -> Dict[str, List[FilterOption]]:
     return out
 
 
+def _update_filters(book: RecipeBook) -> None:
+    counts = {
+        "type": Counter(recipe.type for recipe in book.recipes),
+        "quality": Counter(recipe.quality for recipe in book.recipes),
+        "cuisine": Counter(recipe.cuisine for recipe in book.recipes),
+        "foodTag": Counter(tag for recipe in book.recipes for tag in recipe.food_tags),
+        "kitchen": Counter(
+            recipe.kitchen.name for recipe in book.recipes if recipe.kitchen and recipe.kitchen.specified
+        ),
+        "buff": Counter(recipe.buff.name for recipe in book.recipes if recipe.buff),
+    }
+    for key, values in counts.items():
+        icons = {option.value: option.icon for option in book.filters.get(key, [])}
+        book.filters[key] = [
+            FilterOption(value=value, count=count, icon=icons.get(value, ""))
+            for value, count in values.items()
+            if value
+        ]
+
+
 def parse_recipes(payload: Dict[str, Any], base: str) -> RecipeBook:
     """解析 ``/api/bootstrap``。"""
     if not isinstance(payload, dict):
@@ -301,8 +323,9 @@ def parse_recipes(payload: Dict[str, Any], base: str) -> RecipeBook:
                 k: absolute_url(base, as_str(v)) for k, v in value.items() if isinstance(v, str)
             }
 
-    return RecipeBook(
-        recipes=[parse_recipe(r, base) for r in raw_recipes if isinstance(r, dict)],
+    rows, completed = complete_recipes(payload, [row for row in raw_recipes if isinstance(row, dict)])
+    book = RecipeBook(
+        recipes=[parse_recipe(row, base) for row in rows],
         filters=_parse_filters(payload.get("filters"), base),
         aliases=aliases,
         ingredient_notes=ingredient_notes,
@@ -311,3 +334,8 @@ def parse_recipes(payload: Dict[str, Any], base: str) -> RecipeBook:
         assets=assets,
         version=as_str(payload.get("version")),
     )
+    if completed:
+        book.aliases.setdefault("鸡蛋", "蛋")
+        book.aliases.setdefault("牛奶", "奶")
+        _update_filters(book)
+    return book

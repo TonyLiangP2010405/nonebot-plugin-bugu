@@ -153,7 +153,10 @@ def find_points(data: StarSeaData, query: str) -> List[Tuple[SeaMap, SeaPoint]]:
     exact = [(m, p) for m, p in candidates if fold(p.name) == q]
     if exact:
         return exact
-    contains = [(m, p) for m, p in candidates if q in fold(p.name)]
+    alias_hits = [(m, p) for m, p in candidates if any(fold(name) == q for name in p.aliases)]
+    if alias_hits:
+        return alias_hits
+    contains = [(m, p) for m, p in candidates if any(q in fold(name) for name in (p.name, *p.aliases))]
     if contains:
         return contains
 
@@ -178,7 +181,10 @@ def search_points(data: StarSeaData, query: str, limit: Optional[int] = None) ->
         for species in data.species_of(point):
             if q in fold(species.label) or species.kind in kinds:
                 matched.append(species.label)
-        name_hit = q in fold(point.name)
+        for product in point.products:
+            if (q in fold(product) or "特产" in kinds) and product not in matched:
+                matched.append(product)
+        name_hit = any(q in fold(name) for name in (point.name, *point.aliases))
         if not matched and not name_hit:
             continue
         hits.append(

@@ -200,6 +200,12 @@ def render_map_card(
             font=font_set.get(16),
             fill=DIM,
         )
+        cursor += 32
+    if sea_map.note:
+        draw_paragraph(
+            draw, sea_map.note, font_set.get(16), pad, cursor + 8, width - pad * 2,
+            line_height=24, fill=DIM, max_lines=3,
+        )
 
     return finish(
         content,
@@ -299,7 +305,9 @@ def render_point_card(
     cursor += 40
 
     # ---- 内容
-    note = point.note.strip()
+    notes = ["采集产物：" + "、".join(point.products)] if point.products else []
+    notes.extend([point.note, sea_map.note])
+    note = "\n".join(text.strip() for text in notes if text.strip())
     note_drawn = False
     if groups:
         for kind_name, species_list, section_note in groups:
@@ -345,7 +353,9 @@ def render_point_card(
         cursor = _draw_fallback_tags(draw, point, pad, cursor, target_w, font_set)
         cursor += 16
 
-    if note and not note_drawn:
+    if note_drawn:
+        note = sea_map.note
+    if note:
         cursor += draw_paragraph(
             draw, note, font_set.get(16), pad, cursor, target_w, line_height=24, max_lines=3
         )

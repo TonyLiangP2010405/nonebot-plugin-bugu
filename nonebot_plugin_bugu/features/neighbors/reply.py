@@ -36,6 +36,8 @@ def list_text(book: NeighborBook) -> str:
             parts.append(profile.job)
         if profile.birthday:
             parts.append(profile.birthday)
+        if neighbor.source_note:
+            parts.append("连接测试档案")
         lines.append("· " + " · ".join(parts))
     lines.append("")
     lines.append(usage("友邻 <名字> 查看档案，例如 友邻 云果"))
@@ -56,6 +58,8 @@ def profile_text(neighbor: Neighbor) -> str:
         head.append(f"「{profile.intro_title}」")
     if profile.intro_text:
         head.append(profile.intro_text)
+    if neighbor.source_note:
+        head.append(neighbor.source_note)
     return "\n".join(head)
 
 
@@ -64,7 +68,7 @@ def entries_text(neighbor: Neighbor, section: str) -> str:
     label = SECTION_LABELS.get(section, section)
     entries: List[NeighborEntry] = profile.section(section)
     if not entries:
-        return f"{neighbor.name} 的「{label}」还没有内容。"
+        return "\n".join(filter(None, (f"{neighbor.name} 的「{label}」还没有内容。", neighbor.source_note)))
     lines = [f"【{neighbor.name}】{label} {len(entries)} 条", ""]
     for entry in entries:
         lines.append(f"· {entry.name}")
@@ -77,6 +81,8 @@ def entries_text(neighbor: Neighbor, section: str) -> str:
             if entry.ability_text:
                 ability += f"（{entry.ability_text}）"
             lines.append(f"　能力：{ability}")
+    if neighbor.source_note:
+        lines.extend(("", neighbor.source_note))
     return "\n".join(lines)
 
 
@@ -90,6 +96,8 @@ def intro_text(neighbor: Neighbor) -> str:
     if profile.intro_text:
         lines.append("")
         lines.extend(line for line in profile.intro_text.split("\n") if line.strip())
+    if neighbor.source_note:
+        lines.append(neighbor.source_note)
     return "\n".join(lines)
 
 
