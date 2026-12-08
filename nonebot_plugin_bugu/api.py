@@ -1,8 +1,8 @@
 """图鉴数据、图片与缓存的统一入口。
 
 默认配置使用随包快照和随包图片，强制刷新只会重新载入快照，不访问网络。
-自定义 ``bugu_api_base`` 可接入兼容的 bootstrap / starsea / neighbors / flowers
-接口；此时数据按 TTL 缓存，远程图片按 URL 的 SHA-1 落盘。
+自定义 ``bugu_api_base`` 可接入兼容的 bootstrap / starsea / neighbors / flowers /
+furniture 接口；此时数据按 TTL 缓存，远程图片按 URL 的 SHA-1 落盘。
 
 网络异常统一收敛成可以直接提示用户的 :class:`BuguError`。
 """
@@ -20,6 +20,7 @@ import httpx
 
 from .config import DEFAULT_API_BASE
 from .features.flowers.data import FlowerBook, parse_flowers
+from .features.furniture.data import FurnitureBook, parse_furniture
 from .features.neighbors.data import NeighborBook, parse_neighbors
 from .features.recipes.data import RecipeBook, parse_recipes
 from .features.starsea.data import StarSeaData, parse_starsea
@@ -97,7 +98,7 @@ class ImageCache:
 
 
 class BuguClient:
-    """四个模块的数据 + 图片统一入口。"""
+    """五个模块的数据 + 图片统一入口。"""
 
     def __init__(
         self,
@@ -242,19 +243,24 @@ class BuguClient:
     async def get_flowers(self, *, force: bool = False) -> FlowerBook:
         return await self._cached("flowers", "/api/flowers", parse_flowers, force=force)
 
+    async def get_furniture(self, *, force: bool = False) -> FurnitureBook:
+        return await self._cached("furniture", "/api/furniture", parse_furniture, force=force)
+
     async def preload_all(self, *, force: bool = False) -> Dict[str, Any]:
-        """取得四套数据；force=True 时从源站刷新。"""
-        stars, recipes, neighbors, flowers = await asyncio.gather(
+        """取得五套数据；force=True 时从源站刷新。"""
+        stars, recipes, neighbors, flowers, furniture = await asyncio.gather(
             self.get_starsea(force=force),
             self.get_recipes(force=force),
             self.get_neighbors(force=force),
             self.get_flowers(force=force),
+            self.get_furniture(force=force),
         )
         return {
             "starsea": stars,
             "recipes": recipes,
             "neighbors": neighbors,
             "flowers": flowers,
+            "furniture": furniture,
         }
 
     # ---------------------------------------------------------------- 图片

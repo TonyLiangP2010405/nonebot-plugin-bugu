@@ -54,6 +54,38 @@ async def test_starsea_map_matcher(app, make_event, fake_client, text_config, mo
         )
 
 
+async def test_furniture_matcher(app, make_event, fake_client, text_config, monkeypatch) -> None:
+    commands = _patch(monkeypatch, fake_client, text_config)
+
+    async with app.test_matcher(commands.furniture) as ctx:
+        bot = ctx.create_bot()
+        event = make_event("/家具 花叶拼布沙发", user_id=300004)
+        ctx.receive_event(bot, event)
+        ctx.should_call_send(
+            event,
+            commands.furniture_feature.furniture_text(fake_client.furniture.find_exact("花叶拼布沙发")),
+            None,
+        )
+
+
+async def test_furniture_search_matcher(app, make_event, fake_client, text_config, monkeypatch) -> None:
+    commands = _patch(monkeypatch, fake_client, text_config)
+
+    async with app.test_matcher(commands.furniture_search) as ctx:
+        bot = ctx.create_bot()
+        event = make_event("/家具查 制作台", user_id=300005)
+        ctx.receive_event(bot, event)
+        ctx.should_call_send(
+            event,
+            commands.furniture_feature.list_text(
+                fake_client.furniture,
+                [fake_client.furniture.by_id(1), fake_client.furniture.by_id(33)],
+                "制作台",
+            ),
+            None,
+        )
+
+
 async def test_refresh_matcher(app, make_event, fake_client, text_config, monkeypatch) -> None:
     commands = _patch(monkeypatch, fake_client, text_config)
 
@@ -63,6 +95,7 @@ async def test_refresh_matcher(app, make_event, fake_client, text_config, monkey
             "recipes": fake_client.recipes,
             "neighbors": fake_client.neighbors,
             "flowers": fake_client.flowers,
+            "furniture": fake_client.furniture,
         }
 
     monkeypatch.setattr(fake_client, "preload_all", preload_all, raising=False)
@@ -73,6 +106,6 @@ async def test_refresh_matcher(app, make_event, fake_client, text_config, monkey
         ctx.receive_event(bot, event)
         ctx.should_call_send(
             event,
-            "已刷新：菜谱 10 道 · 星海 1 图 3 点位 9 物种 · 友邻 3 位 · 鲜花 2 品种 14 朵，清掉 0 张缓存图片",
+            "已刷新：菜谱 10 道 · 星海 1 图 3 点位 9 物种 · 友邻 3 位 · 鲜花 2 品种 14 朵 · 家具 3 件，清掉 0 张缓存图片",
             None,
         )

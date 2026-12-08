@@ -28,7 +28,7 @@ def test_every_snapshot_asset_is_bundled_and_decodable() -> None:
     urls = set()
     for path in CATALOG.glob("offline_*.json"):
         collect_urls(json.loads(path.read_text(encoding="utf-8")), urls)
-    assert len(urls) > 400
+    assert len(urls) > 1300
 
     cache = ImageCache(BUNDLED_IMAGE_DIR, 0)
     expected = {cache.path_for(url).resolve() for url in urls}

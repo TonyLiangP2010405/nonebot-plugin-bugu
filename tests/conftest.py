@@ -47,6 +47,11 @@ def flowers_payload() -> dict:
     return _load("flowers_sample.json")
 
 
+@pytest.fixture(scope="session")
+def furniture_payload() -> dict:
+    return _load("furniture_sample.json")
+
+
 @pytest.fixture
 def starsea_data(starsea_payload):
     from nonebot_plugin_bugu.features.starsea.data import parse_starsea
@@ -75,6 +80,13 @@ def flower_book(flowers_payload):
     return parse_flowers(flowers_payload, BASE_URL)
 
 
+@pytest.fixture
+def furniture_book(furniture_payload):
+    from nonebot_plugin_bugu.features.furniture.data import parse_furniture
+
+    return parse_furniture(furniture_payload, BASE_URL)
+
+
 class FakeClient:
     """不出网的客户端替身；缺的数据用 None 表示。"""
 
@@ -84,15 +96,17 @@ class FakeClient:
         recipes=None,
         neighbors=None,
         flowers=None,
+        furniture=None,
         images: Optional[Dict[str, bytes]] = None,
     ) -> None:
         self.starsea = starsea
         self.recipes = recipes
         self.neighbors = neighbors
         self.flowers = flowers
+        self.furniture = furniture
         self.images = images or {}
         self.image_cache = None
-        self.calls = {"starsea": 0, "recipes": 0, "neighbors": 0, "flowers": 0}
+        self.calls = {"starsea": 0, "recipes": 0, "neighbors": 0, "flowers": 0, "furniture": 0}
 
     async def get_starsea(self, force: bool = False):
         self.calls["starsea"] += 1
@@ -110,6 +124,10 @@ class FakeClient:
         self.calls["flowers"] += 1
         return self.flowers
 
+    async def get_furniture(self, force: bool = False):
+        self.calls["furniture"] += 1
+        return self.furniture
+
     async def get_image(self, url: str):
         return self.images.get(url)
 
@@ -121,12 +139,13 @@ class FakeClient:
 
 
 @pytest.fixture
-def fake_client(starsea_data, recipe_book, neighbor_book, flower_book):
+def fake_client(starsea_data, recipe_book, neighbor_book, flower_book, furniture_book):
     return FakeClient(
         starsea=starsea_data,
         recipes=recipe_book,
         neighbors=neighbor_book,
         flowers=flower_book,
+        furniture=furniture_book,
     )
 
 

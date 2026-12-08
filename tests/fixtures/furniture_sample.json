@@ -1,0 +1,51 @@
+{
+  "set": "beta",
+  "snapshotDate": "2026-12-08",
+  "furniture": [
+    {
+      "id": 1,
+      "name": "手工图桌",
+      "category": "其他",
+      "quality": "白色",
+      "subType": "制作台",
+      "seriesName": "",
+      "description": "用于创想制作的工作台，\n所有的想象都可以在这张桌子上实现。",
+      "colorName": "棕色",
+      "materialName": "金属,木制",
+      "acquireMethod": "完成相关备忘事项",
+      "costGold": null,
+      "materialList": [],
+      "iconUrl": "/img/furniture/1.webp"
+    },
+    {
+      "id": 780,
+      "name": "花叶拼布沙发",
+      "category": "起居",
+      "quality": "蓝色",
+      "subType": "座椅",
+      "seriesName": "花叶拼布",
+      "description": "花叶拼布系列家具，\n拼出柔软，拼出可爱。",
+      "colorName": "橙色,黄色",
+      "materialName": "布艺",
+      "acquireMethod": "格连商店购买",
+      "costGold": null,
+      "materialList": [],
+      "iconUrl": "/img/furniture/780.webp"
+    },
+    {
+      "id": 33,
+      "name": "烹饪台",
+      "category": "其他",
+      "quality": "蓝色",
+      "subType": "制作台",
+      "seriesName": "",
+      "description": null,
+      "colorName": "",
+      "materialName": "",
+      "acquireMethod": "完成相关备忘事项",
+      "costGold": null,
+      "materialList": [],
+      "iconUrl": "/img/furniture/33.webp"
+    }
+  ]
+}

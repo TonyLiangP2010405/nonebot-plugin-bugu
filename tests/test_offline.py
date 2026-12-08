@@ -38,6 +38,7 @@ async def test_default_refresh_reloads_all_catalogs_without_network() -> None:
         assert data["starsea"].find_map("H83")
         assert data["neighbors"].find("云果")
         assert data["flowers"].find_flower("白矮牵牛")
+        assert data["furniture"].find_exact("手工图桌")
         assert not requests
     finally:
         await client.aclose()

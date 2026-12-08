@@ -34,12 +34,13 @@ def route(payloads: dict):
 
 
 @pytest.fixture
-def payloads(starsea_payload, recipes_payload, neighbors_payload, flowers_payload):
+def payloads(starsea_payload, recipes_payload, neighbors_payload, flowers_payload, furniture_payload):
     return {
         "/api/starsea": starsea_payload,
         "/api/bootstrap": recipes_payload,
         "/api/neighbors": neighbors_payload,
         "/api/flowers": flowers_payload,
+        "/api/furniture": furniture_payload,
     }
 
 
@@ -50,6 +51,7 @@ def payloads(starsea_payload, recipes_payload, neighbors_payload, flowers_payloa
         ("get_recipes", "recipes"),
         ("get_neighbors", "neighbors"),
         ("get_flowers", "flowers"),
+        ("get_furniture", "furniture"),
     ],
 )
 async def test_each_endpoint(payloads, method: str, attr: str) -> None:
@@ -87,8 +89,9 @@ async def test_cache_expiry(payloads) -> None:
 async def test_preload_all(payloads) -> None:
     client = make_client(route(payloads))
     data = await client.preload_all()
-    assert set(data) == {"starsea", "recipes", "neighbors", "flowers"}
+    assert set(data) == {"starsea", "recipes", "neighbors", "flowers", "furniture"}
     assert data["recipes"].count == 10
+    assert data["furniture"].count == 3
     await client.aclose()
 
 

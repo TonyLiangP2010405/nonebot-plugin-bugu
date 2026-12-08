@@ -45,12 +45,13 @@ def test_refresh_interval_follows_ttl() -> None:
     assert warmup.refresh_interval(Config(bugu_data_cache_ttl=8 * 3600)) == 4 * 3600
 
 
-async def test_refresh_once(starsea_data, recipe_book, neighbor_book, flower_book) -> None:
+async def test_refresh_once(starsea_data, recipe_book, neighbor_book, flower_book, furniture_book) -> None:
     data = {
         "starsea": starsea_data,
         "recipes": recipe_book,
         "neighbors": neighbor_book,
         "flowers": flower_book,
+        "furniture": furniture_book,
     }
     client = WarmClient(data)
     result = await warmup.refresh_once(client)

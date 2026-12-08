@@ -1,6 +1,6 @@
 """命令注册与分发。
 
-四个模块各自把业务写在 ``features/<模块>/reply.py`` 里，
+五个模块各自把业务写在 ``features/<模块>/reply.py`` 里，
 这里只负责：取参、跑环境、冷却、异常兜底、把 ``str`` / ``bytes`` 发出去。
 """
 
@@ -18,6 +18,7 @@ from nonebot.permission import SUPERUSER
 from .api import BuguError
 from .features.common import Reply, ReplyEnv, command_start, render_card
 from .features.flowers import reply as flower_feature
+from .features.furniture import reply as furniture_feature
 from .features.neighbors import reply as neighbor_feature
 from .features.recipes import reply as recipe_feature
 from .features.starsea import reply as starsea_feature
@@ -38,6 +39,8 @@ recipe = on_command("菜谱", priority=PRIORITY, block=True)
 recipe_search = on_command("菜谱查", aliases={"菜谱搜索"}, priority=PRIORITY, block=True)
 neighbor = on_command("友邻", aliases={"友邻备忘"}, priority=PRIORITY, block=True)
 flower = on_command("鲜花", aliases={"花谱", "鲜花培育"}, priority=PRIORITY, block=True)
+furniture = on_command("家具", aliases={"家具图鉴"}, priority=PRIORITY, block=True)
+furniture_search = on_command("家具查", aliases={"家具搜索"}, priority=PRIORITY, block=True)
 refresh = on_command("布谷刷新", priority=PRIORITY, block=True, permission=SUPERUSER)
 
 
@@ -110,6 +113,11 @@ def help_text() -> str:
             "【鲜花培育】",
             f"　{start}鲜花　品种列表",
             f"　{start}鲜花 <品种 / 花名>　杂交配方与花色",
+            "",
+            "【家具图鉴】",
+            f"　{start}家具 列表 [条件] [页码]　家具目录（出图）",
+            f"　{start}家具 <名称 / 编号>　家具详情卡片",
+            f"　{start}家具查 <名称 / 分类 / 品质 / 材质>　搜索筛选",
             "",
             "数据来源：公开游戏图鉴（详见 README）",
         ]
@@ -205,6 +213,23 @@ async def _handle_flower(event: MessageEvent, arg: Message = CommandArg()) -> No
     await _run(flower, event, arg, flower_feature.reply_flowers, matcher_name="flower")
 
 
+@furniture.handle()
+async def _handle_furniture(event: MessageEvent, arg: Message = CommandArg()) -> None:
+    await _run(furniture, event, arg, furniture_feature.reply_furniture, matcher_name="furniture")
+
+
+@furniture_search.handle()
+async def _handle_furniture_search(event: MessageEvent, arg: Message = CommandArg()) -> None:
+    await _run(
+        furniture_search,
+        event,
+        arg,
+        furniture_feature.reply_search,
+        matcher_name="furniture_search",
+        cooldown=False,
+    )
+
+
 @refresh.handle()
 async def _handle_refresh() -> None:
     config = get_config()
@@ -219,11 +244,13 @@ async def _handle_refresh() -> None:
     recipes = data["recipes"]
     flowers = data["flowers"]
     neighbors = data["neighbors"]
+    furniture = data["furniture"]
     await refresh.finish(
         "已刷新："
         f"菜谱 {recipes.count} 道 · "
         f"星海 {len(stars.maps)} 图 {stars.point_count} 点位 {stars.species_count} 物种 · "
         f"友邻 {len(neighbors.neighbors)} 位 · "
-        f"鲜花 {len(flowers.species)} 品种 {len(flowers.flowers)} 朵，"
+        f"鲜花 {len(flowers.species)} 品种 {len(flowers.flowers)} 朵 · "
+        f"家具 {furniture.count} 件，"
         f"清掉 {removed} 张缓存图片"
     )

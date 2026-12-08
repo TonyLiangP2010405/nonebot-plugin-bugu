@@ -81,6 +81,7 @@ async def test_default_refresh_reloads_snapshots_without_network() -> None:
         data = await client.preload_all(force=True)
         assert data["recipes"].count == 157
         assert len(data["neighbors"].neighbors) == 10
+        assert data["furniture"].count == 953
     finally:
         await client.aclose()
 
@@ -93,6 +94,7 @@ async def test_key_artwork_is_available_without_network() -> None:
             data["recipes"].find_exact("炒鲜蔬").dish,
             data["neighbors"].find("云果").portrait,
             data["flowers"].find_flower("黄百合").icon,
+            data["furniture"].find_exact("花叶拼布沙发").icon,
             data["starsea"].maps[0].image,
         ]
         for url in urls:

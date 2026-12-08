@@ -28,7 +28,7 @@ def test_render_help_card() -> None:
 
     # 每个模块都要有入口，且命令写成完整例子（不含占位括号）
     text = " ".join(cmd for section in SECTIONS for cmd, _ in section["items"])
-    for word in ("菜谱 列表", "星海地图", "星海点位", "友邻 云果", "鲜花 百合"):
+    for word in ("菜谱 列表", "星海地图", "星海点位", "友邻 云果", "鲜花 百合", "家具 列表"):
         assert word in text
     assert "[" not in text and "]" not in text
 
