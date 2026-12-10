@@ -54,6 +54,14 @@ SECTIONS: List[Dict] = [
         ],
     },
     {
+        "title": "星光小站",
+        "items": [
+            ("星光", "查看社区频道和操作方法"),
+            ("星光 菜价 辣椒", "看各星球的最新收购价"),
+            ("星光 商店 矮柜", "查玩家分享的格连商店商品"),
+        ],
+    },
+    {
         "title": "友邻备忘",
         "note": "10 位友邻",
         "items": [
@@ -131,7 +139,7 @@ def render_help_card(
     probe = ImageDraw.Draw(Image.new("RGB", (10, 10)))
     heights = [0, 0]
     for index, section in enumerate(SECTIONS):
-        col = 0 if index < 2 else 1
+        col = 0 if index < 3 else 1
         heights[col] += 56  # 标题
         for _command, desc in section["items"]:
             lines = wrap_text(probe, desc, desc_font, desc_w, max_lines=2)
@@ -159,7 +167,7 @@ def render_help_card(
     # ---- 两栏
     cursors = [header_h, header_h]
     for index, section in enumerate(SECTIONS):
-        col = 0 if index < 2 else 1
+        col = 0 if index < 3 else 1
         x = pad + col * (col_w + gap)
         y = cursors[col]
 

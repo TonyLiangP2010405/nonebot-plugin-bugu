@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field, field_validator
 
 DEFAULT_API_BASE = "https://www.bugubook.cn"
 LEGACY_API_BASE = "https://bugu.nsun200512.cc"
+STARLIGHT_ORIGIN = "https://xbgd.sanha2333.cn"
 
 
 class Config(BaseModel):
@@ -24,6 +25,10 @@ class Config(BaseModel):
     bugu_request_timeout: float = Field(
         default=15.0,
         description="单次 HTTP 请求超时时间（秒）",
+    )
+    bugu_starlight_enabled: bool = Field(default=True, description="启用星光小站社区命令")
+    bugu_starlight_cache_ttl: int = Field(
+        default=30, ge=0, le=300, description="星光小站公开结果的缓存秒数，0 关闭缓存"
     )
     bugu_data_cache_ttl: int = Field(
         default=6 * 60 * 60,
