@@ -5,7 +5,8 @@ from __future__ import annotations
 from typing import List
 
 from ...values import grade_text
-from ..common import Reply, ReplyEnv, render_card, usage
+from ..cards import CardSection
+from ..common import Reply, ReplyEnv, illustrated_reply, render_card, usage
 from .data import Flower, FlowerBook
 from .render import render_flower_card
 
@@ -105,7 +106,18 @@ async def reply_flowers(arg: str, env: ReplyEnv) -> Reply:
     book = await env.client.get_flowers()
     arg = (arg or "").strip()
     if not arg:
-        return list_text(book)
+        rows = []
+        for species in book.species:
+            sample = next((flower for flower in book.flowers_of(species.name) if flower.has_icon and flower.icon), None)
+            info = [f"{species.count} 种花色", book.area_of(species.name)]
+            if sample:
+                info.append(f"图示 {sample.name}")
+            rows.append(CardSection(species.name, tuple(filter(None, info)), icon_url=sample.icon if sample else ""))
+        return await illustrated_reply(
+            env, "鲜花培育", rows, list_text(book),
+            subtitle=f"{len(book.species)} 个品种 · {len(book.flowers)} 种花色",
+            hint=usage("鲜花 <品种或花名>"),
+        )
 
     species = book.find_species(arg)
     if species is not None and species == arg:
@@ -113,7 +125,11 @@ async def reply_flowers(arg: str, env: ReplyEnv) -> Reply:
 
     flower = book.find_flower(arg)
     if flower is not None:
-        return flower_text(book, flower)
+        fallback = flower_text(book, flower)
+        return await illustrated_reply(
+            env, flower.name, [CardSection("", tuple(fallback.splitlines()[1:]), icon_url=flower.icon)],
+            fallback, subtitle=flower.species, copy_text=flower.name,
+        )
 
     if species is not None:
         # 模糊命中品种（例如只打了「百」）

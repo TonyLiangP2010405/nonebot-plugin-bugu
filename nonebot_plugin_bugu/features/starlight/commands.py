@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+import re
 from contextlib import suppress
-from functools import lru_cache
+from functools import lru_cache, partial
 from urllib.parse import urlencode
 
 from nonebot import get_bots, get_driver, on_command
@@ -20,14 +21,17 @@ from nonebot.params import CommandArg
 from nonebot_plugin_localstore import get_plugin_data_dir
 
 from ...api import BuguError
-from ...config import STARLIGHT_ORIGIN
-from ...runtime import get_config
-from ..common import command_start
+from ...config import STARLIGHT_ORIGIN, Config
+from ...fonts import FontError
+from ...help_card import render_help_card
+from ...runtime import get_config, get_fonts
+from ..artwork import load_bundled_artwork
+from ..cards import render_cards
+from ..common import TEXT_OPTION, command_start, render_card, send_reply, split_text_option
 from .actions import CommunityActions
 from .api import StarlightClient
 from .catalog import (
     BY_NAME,
-    CHANNELS,
     PLANET_POSTS,
     home_feed,
     list_args,
@@ -40,6 +44,7 @@ from .catalog import (
 )
 from .profile import Profile
 from .recognition import recognize, recognize_video
+from .render import ARTWORK_KINDS, SOURCE, card_content
 from .state import StarlightState
 from .subscriptions import Subscriptions, notification_text
 
@@ -88,6 +93,51 @@ QUICK_COMMANDS = (
     "特色花卉",
     "小栖地",
 )
+HELP_SECTIONS = (
+    {
+        "title": "星谷市集",
+        "items": (
+            ("星光 首页", "查看各频道今天的新动态"),
+            ("星光 菜价 辣椒", "查各星球的收购价"),
+            ("星光 商店 矮柜 页:2", "搜索格连商店并翻页"),
+            ("星光 特色花卉", "找花卉与分享者"),
+            ("星光 寄售 竹子", "找玩家寄售的物品"),
+            ("星光 求购 木材", "看谁需要这个物品"),
+        ),
+    },
+    {
+        "title": "互助与联机",
+        "items": (
+            ("星光 互助", "浏览问答帖，带详情和编号看回复"),
+            ("星光 问答 树胶怎么获得", "向站点问答助手提问"),
+            ("星光 星空好友", "查交友和互助征集"),
+            ("星光 组队", "查组队，带加入和编号报名"),
+            ("星光 菜价 发布", "看发布用法，也适用于其他频道"),
+        ),
+    },
+    {
+        "title": "分享与活动",
+        "items": (
+            ("星光 社区活动", "查看活动时间、报名与规则"),
+            ("星光 星球分享", "浏览星球和谷地工坊作品"),
+            ("星光 蓝图 音乐", "按分类查看蓝图和分享码"),
+            ("星光 小栖地", "查询所需家具和库存"),
+            ("星光 邀请码", "查看活动邀请"),
+            ("星光 排行 草鱼", "查物种体型与捕获排行"),
+            ("星光 公告", "查看小站更新"),
+        ),
+    },
+    {
+        "title": "个人与订阅",
+        "note": "私聊机器人",
+        "items": (
+            ("星光 绑定", "管理游戏资料与星空码"),
+            ("星光 我的", "查看从机器人发布的记录"),
+            ("星光 订阅", "管理菜价、物品与 QQ 提醒"),
+            ("星光 收藏", "查看收藏，也可查历史、好友簿与模板"),
+        ),
+    },
+)
 
 starlight = on_command("星光", aliases={"星光小站"}, priority=PRIORITY, block=True)
 _inflight: set[str] = set()
@@ -109,21 +159,16 @@ def state() -> StarlightState:
 
 
 def help_text() -> str:
-    prefix = command_start() + "星光"
+    prefix = command_start()
     return "\n".join(
         (
             "星光小站 · 社区命令",
-            f"{prefix} 首页　看各频道最新动态",
-            f"{prefix} 菜价 辣椒　按作物查收购价",
-            f"{prefix} 商店 矮柜 页:2　搜商品并翻页",
-            f"{prefix} 蓝图 音乐　按类别找分享码",
-            f"{prefix} 问答 树胶怎么获得　向站点 AI 提问",
-            f"{prefix} 互助 详情 编号　读内容、图片链接和回复",
-            f"{prefix} 组队 加入 编号　加入队伍",
-            f"{prefix} 菜价 发布　查看该频道发布用法",
-            f"{prefix} 绑定 / 我的 / 订阅　私聊管理资料、发布、提醒",
-            f"{prefix} 收藏 / 好友簿 / 模板 / 历史　私聊管理个人记录",
-            "频道：" + "、".join(channel.name for channel in CHANNELS),
+            *(
+                f"{prefix}{command}　{description}"
+                for section in HELP_SECTIONS
+                for command, description in section["items"]
+            ),
+            f"复制全文时，在命令末尾加 {TEXT_OPTION}",
             STARLIGHT_ORIGIN,
         )
     )
@@ -239,6 +284,109 @@ async def dispatch(actions: CommunityActions, text: str, *, private: bool) -> st
     return await read_channel(actions.client, channel, rest.split())
 
 
+async def reply_messages(
+    reply: str,
+    command: str,
+    config: Config,
+    *,
+    text_only: bool = False,
+    site: StarlightClient | None = None,
+) -> tuple[Message, ...]:
+    if text_only or not config.bugu_image_enabled:
+        return (Message(MessageSegment.text(reply)),)
+    try:
+        fonts = get_fonts(config)
+    except FontError as exc:
+        logger.warning(f"星光小站没有可用字体，改为纯文字：{exc}")
+        return (Message(MessageSegment.text(reply)),)
+
+    if reply == help_text():
+        image = await render_card(
+            render_help_card,
+            command_start(),
+            fonts=fonts,
+            sections=HELP_SECTIONS,
+            split_at=2,
+            title="星光小站 · 怎么用",
+            subtitle="频道记录出图，编号、码和链接可在图下复制。",
+            source=SOURCE,
+            hint=f"需要全文时加 {TEXT_OPTION}",
+            label="星光小站帮助",
+        )
+        if image is None:
+            return (Message(MessageSegment.text(reply)),)
+        return (
+            Message(MessageSegment.image(image)),
+            Message(MessageSegment.text(STARLIGHT_ORIGIN)),
+        )
+
+    word, _, rest = command.partition(" ")
+    operation = rest.split(maxsplit=1)[0] if rest else ""
+    channel = BY_NAME.get(word)
+    title = channel.name if channel else word or "星光小站"
+    clipboard_code = (
+        operation == "复制"
+        and channel is not None
+        and channel.home == "star_blueprint"
+        and bool(re.fullmatch(r"[A-Za-z0-9_-]{4,64}", reply))
+    )
+    detail = operation == "详情" or rest.startswith("帖子 详情 ")
+    content = await asyncio.to_thread(
+        card_content,
+        reply,
+        title,
+        detail=detail,
+        copy_commands=word in {"历史", "收藏"} or (word == "模板" and operation == "使用"),
+        artwork_kinds=ARTWORK_KINDS.get(channel.home or channel.api, ()) if channel else (),
+    )
+    icons = await asyncio.to_thread(
+        load_bundled_artwork, [section.icon_url for section in content.sections]
+    )
+    if site is not None:
+        urls = dict.fromkeys(
+            filter(
+                None,
+                (
+                    content.preview_url,
+                    *(
+                        section.thumbnail_url
+                        for section in content.sections
+                        if section.icon_url not in icons
+                    ),
+                ),
+            )
+        )
+
+        async def fetch(url: str):
+            with suppress(asyncio.TimeoutError):
+                return await asyncio.wait_for(site.get_preview(url), timeout=4)
+            return None
+
+        covers = (
+            dict(zip(urls, await asyncio.gather(*(fetch(url) for url in urls)))) if urls else {}
+        )
+    else:
+        covers = {}
+    images = await render_card(
+        render_cards,
+        content,
+        fonts=fonts,
+        images={**icons, **covers},
+        preview=covers.get(content.preview_url),
+        source=SOURCE,
+        badge="星光小站",
+        hint="翻页加 页:数字" if content.page_label else "",
+        label="星光小站卡片",
+    )
+    if not images:
+        return (Message(MessageSegment.text(reply)),)
+    cards = Message([MessageSegment.image(image) for image in images])
+    copy_text = reply if clipboard_code else content.copy_text
+    if copy_text:
+        return cards, Message(MessageSegment.text(copy_text))
+    return (cards,)
+
+
 async def run(matcher, event: MessageEvent, msg: Message, channel: str = "") -> None:
     config = get_config()
     if not config.bugu_starlight_enabled:
@@ -246,30 +394,38 @@ async def run(matcher, event: MessageEvent, msg: Message, channel: str = "") -> 
     key = f"{event.self_id}:{event.user_id}"
     if key in _inflight:
         await matcher.finish("上一条星光小站命令还在处理。")
-    text = " ".join(filter(None, [channel, msg.extract_plain_text().strip()]))
+    args, text_only = split_text_option(msg.extract_plain_text())
+    text = " ".join(filter(None, [channel, args]))
     if len(text) > 2300:
         await matcher.finish("命令太长，请分开提交。")
     _inflight.add(key)
     try:
-        images = [str(segment.data.get("url") or "") for segment in msg if segment.type == "image"]
-        videos = [
-            str(segment.data.get("url") or segment.data.get("file") or "")
-            for segment in msg
-            if segment.type == "video"
-        ]
-        actions = CommunityActions(
-            client(), state(), key, images, chat=event.get_session_id(), videos=videos
-        )
-        reply = await dispatch(actions, text, private=isinstance(event, PrivateMessageEvent))
-    except BuguError as exc:
-        reply = exc.message
-    except Exception as exc:
-        # HTTP 异常链可能含有发布凭证或图片下载地址。
-        logger.warning(f"星光小站命令失败（{type(exc).__name__}）")
-        reply = "星光小站发生错误，请稍后再试。"
+        site = None
+        try:
+            images = [
+                str(segment.data.get("url") or "") for segment in msg if segment.type == "image"
+            ]
+            videos = [
+                str(segment.data.get("url") or segment.data.get("file") or "")
+                for segment in msg
+                if segment.type == "video"
+            ]
+            site = client()
+            actions = CommunityActions(
+                site, state(), key, images, chat=event.get_session_id(), videos=videos
+            )
+            reply = await dispatch(actions, text, private=isinstance(event, PrivateMessageEvent))
+        except BuguError as exc:
+            reply = exc.message
+        except Exception as exc:
+            # HTTP 异常链可能含有发布凭证或图片下载地址。
+            logger.warning(f"星光小站命令失败（{type(exc).__name__}）")
+            reply = "星光小站发生错误，请稍后再试。"
+        messages = await reply_messages(reply, text, config, text_only=text_only, site=site)
+        await send_reply(matcher.send, messages, reply)
     finally:
         _inflight.discard(key)
-    await matcher.finish(MessageSegment.text(reply))
+    await matcher.finish()
 
 
 @starlight.handle()
@@ -291,7 +447,8 @@ quick_matchers = {channel: _quick(channel) for channel in QUICK_COMMANDS}
 
 
 async def _poll_once() -> None:
-    if not get_config().bugu_starlight_enabled:
+    config = get_config()
+    if not config.bugu_starlight_enabled:
         return
     bots = get_bots()
     if not bots:
@@ -307,7 +464,10 @@ async def _poll_once() -> None:
             rows = await sub.pending_push()
             if rows and await database.get(account, "push"):
                 text = "星光小站 · 订阅通知\n\n" + "\n\n".join(map(notification_text, rows))
-                await bot.send_private_msg(user_id=int(user_id), message=MessageSegment.text(text))
+                messages = await reply_messages(text, "订阅 通知", config)
+                await send_reply(
+                    partial(bot.send_private_msg, user_id=int(user_id)), messages, text
+                )
                 await sub.record_push(rows)
         except Exception as exc:
             logger.warning(f"星光小站通知暂未送达（{type(exc).__name__}）")

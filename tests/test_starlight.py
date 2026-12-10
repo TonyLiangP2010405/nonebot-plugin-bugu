@@ -3,9 +3,10 @@ from pathlib import Path
 
 import httpx
 import pytest
-from nonebot.adapters.onebot.v11 import MessageSegment
+from nonebot.adapters.onebot.v11 import ActionFailed, Message, MessageSegment
 
 from nonebot_plugin_bugu.api import BuguError
+from nonebot_plugin_bugu.config import Config
 from nonebot_plugin_bugu.features.starlight import commands
 from nonebot_plugin_bugu.features.starlight.actions import CommunityActions, image_url_allowed
 from nonebot_plugin_bugu.features.starlight.api import StarlightClient
@@ -224,7 +225,10 @@ def test_attachment_origin(url, allowed):
     assert image_url_allowed(url) is allowed
 
 
-async def test_quick_command_sends_external_content_as_text(app, make_event, service, monkeypatch):
+@pytest.mark.parametrize("option", ["", " --文字"])
+async def test_quick_command_sends_external_content_as_text(
+    app, make_event, service, monkeypatch, option
+):
     def site(req):
         assert req.url.params["search"] == "木柜"
         return {"items": [{"id": "s1", "item_name": "[CQ:at,qq=all]木柜"}]}
@@ -232,13 +236,14 @@ async def test_quick_command_sends_external_content_as_text(app, make_event, ser
     actions = service[0](site)
     monkeypatch.setattr(commands, "state", lambda: actions.state)
     monkeypatch.setattr(commands, "client", lambda: actions.client)
+    monkeypatch.setattr(commands, "get_config", lambda: Config(bugu_image_enabled=bool(option)))
     expected = await commands.dispatch(actions, "商店 木柜", private=True)
     assert "[CQ:at,qq=all]" in expected
     async with app.test_matcher(commands.quick_matchers["商店"]) as ctx:
         bot = ctx.create_bot()
-        event = make_event("/商店 木柜")
+        event = make_event(f"/商店 木柜{option}")
         ctx.receive_event(bot, event)
-        ctx.should_call_send(event, MessageSegment.text(expected), None)
+        ctx.should_call_send(event, Message(MessageSegment.text(expected)), None)
 
 
 async def test_miyoushe_verification_preserves_ownership(service):
@@ -300,3 +305,255 @@ async def test_ai_context_isolated_between_chat_sessions(service):
     await commands.dispatch(group, "问答 有什么鱼", private=False)
     await commands.dispatch(actions, "问答 能继续说吗", private=True)
     assert history_lengths == [0, 0, 2]
+
+
+@pytest.fixture
+def starlight_fonts(monkeypatch):
+    from nonebot_plugin_bugu.fonts import FontError, resolve_fonts
+
+    try:
+        fonts = resolve_fonts()
+    except FontError as exc:
+        pytest.skip(f"没有可用的中文字体：{exc}")
+    monkeypatch.setattr(commands, "get_fonts", lambda config: fonts)
+    return fonts
+
+
+async def test_quick_command_replies_with_a_card_and_copy_fields(
+    app, make_event, service, monkeypatch, starlight_fonts
+):
+    def site(req):
+        assert req.url.params["search"] == "木柜"
+        return {
+            "items": [
+                {"id": "s1", "item_name": "红木柜", "star_code": "A1B2C3D4", "price": 650},
+                {"id": "s2", "item_name": "白木柜", "star_code": "E5F6G7H8", "price": 580},
+            ],
+            "pagination": {"totalPages": 12},
+        }
+
+    actions = service[0](site)
+    config = Config()
+    monkeypatch.setattr(commands, "state", lambda: actions.state)
+    monkeypatch.setattr(commands, "client", lambda: actions.client)
+    monkeypatch.setattr(commands, "get_config", lambda: config)
+    text = await commands.dispatch(actions, "商店 木柜", private=True)
+    card, copy = await commands.reply_messages(text, "商店 木柜", config)
+    assert [segment.type for segment in card] == ["image"]
+    assert [segment.type for segment in copy] == ["text"]
+    assert "1. 星空码 A1B2C3D4 · 编号 s1" in copy.extract_plain_text()
+    assert "2. 星空码 E5F6G7H8 · 编号 s2" in copy.extract_plain_text()
+    assert "650" not in copy.extract_plain_text()
+    async with app.test_matcher(commands.quick_matchers["商店"]) as ctx:
+        bot = ctx.create_bot()
+        event = make_event("/商店 木柜")
+        ctx.receive_event(bot, event)
+        ctx.should_call_send(event, card, None)
+        ctx.should_call_send(event, copy, None)
+
+
+async def test_detail_preview_and_clickable_links(service, starlight_fonts):
+    from io import BytesIO
+
+    from PIL import Image
+
+    png = BytesIO()
+    Image.new("RGB", (64, 48), (231, 163, 57)).save(png, format="PNG")
+
+    preview = "/uploads/blueprint.png"
+    calls = []
+
+    def site(req):
+        calls.append(req.url.path)
+        if req.url.path == preview:
+            return httpx.Response(
+                200, content=png.getvalue(), headers={"Content-Type": "image/png"}
+            )
+        assert req.url.path == "/api/blueprints/blueprint-1"
+        return {
+            "id": "blueprint-1",
+            "title": "星球码头",
+            "blueprintCode": "CN-ABC123",
+            "imageUrl": preview,
+            "category": "building",
+        }
+
+    actions = service[0](site)
+    command = "蓝图 详情 blueprint-1"
+    text = await commands.dispatch(actions, command, private=True)
+    card, copy = await commands.reply_messages(text, command, Config(), site=actions.client)
+    assert calls == ["/api/blueprints/blueprint-1", preview]
+    assert card[0].type == "image"
+    assert "蓝图码 CN-ABC123" in copy.extract_plain_text()
+    assert f"https://xbgd.sanha2333.cn{preview}" in copy.extract_plain_text()
+    _, code = await commands.reply_messages("CN-ABC123", "蓝图 复制 blueprint-1", Config())
+    assert code.extract_plain_text() == "CN-ABC123"
+
+
+async def test_help_card_and_render_failure_fallback(monkeypatch, starlight_fonts):
+    text = commands.help_text()
+    assert (await commands.reply_messages(text, "", Config()))[0][0].type == "image"
+
+    async def no_image(*args, **kwargs):
+        return None
+
+    monkeypatch.setattr(commands, "render_card", no_image)
+    (message,) = await commands.reply_messages(text, "", Config())
+    assert [segment.type for segment in message] == ["text"]
+    assert message.extract_plain_text() == text
+
+
+async def test_adapter_image_rejection_falls_back_to_complete_text(starlight_fonts):
+    text = "星光小站 · 社区动态\n这是完整内容\nhttps://xbgd.sanha2333.cn/"
+    messages = await commands.reply_messages(text, "首页", Config())
+    received = []
+
+    async def send(*, message):
+        if message[0].type == "image":
+            raise ActionFailed(message="upload rejected")
+        received.append(message.extract_plain_text())
+
+    await commands.send_reply(send, messages, text)
+    assert received == [text]
+
+
+def test_long_reply_uses_bounded_images(starlight_fonts):
+    from io import BytesIO
+
+    from PIL import Image
+
+    from nonebot_plugin_bugu.features.cards import render_cards
+    from nonebot_plugin_bugu.features.starlight.render import card_content
+
+    text = "星谷问答助手 · AI 生成\n" + "\n".join(
+        f"第 {i} 步说明，星布谷地图鉴可以查询常见的游戏问题。" for i in range(75)
+    )
+    content = card_content(text, "问答")
+    assert len(content.sections[0].lines) == 75
+    cards = render_cards(content, fonts=starlight_fonts)
+    assert 1 < len(cards) < 6
+    for png in cards:
+        with Image.open(BytesIO(png)) as image:
+            assert image.width == 1000
+            assert image.height <= 1510
+
+
+async def test_vegetable_price_uses_matching_bundled_crop_icon(service, starlight_fonts):
+    from base64 import b64decode
+
+    from nonebot_plugin_bugu.features.artwork import load_bundled_artwork
+    from nonebot_plugin_bugu.features.cards import render_cards
+    from nonebot_plugin_bugu.features.starlight.render import SOURCE, card_content
+
+    def site(req):
+        assert req.url.path == "/api/tickets"
+        assert req.url.params["crop"] == "辣椒"
+        return {
+            "items": [{"id": "price-1", "related_name": "辣椒", "related_value": 24}],
+            "pagination": {"totalPages": 1},
+        }
+
+    actions = service[0](site)
+    command = "菜价 辣椒"
+    text = await commands.dispatch(actions, command, private=True)
+    card, copy = await commands.reply_messages(text, command, Config(), site=actions.client)
+    assert card[0].type == "image"
+    actual = b64decode(card[0].data["file"].removeprefix("base64://"))
+    content = card_content(text, "今日菜价", artwork_kinds=("作物",))
+    icons = load_bundled_artwork([content.sections[0].icon_url])
+    render = {
+        "fonts": starlight_fonts,
+        "source": SOURCE,
+        "badge": "星光小站",
+        "hint": "翻页加 页:数字",
+    }
+    assert icons
+    assert actual == render_cards(content, images=icons, **render)[0]
+    assert actual != render_cards(content, **render)[0]
+    assert "编号 price-1" in copy.extract_plain_text()
+
+    unknown = card_content(text.replace("辣椒", "未知作物"), "今日菜价", artwork_kinds=("作物",))
+    assert not unknown.sections[0].icon_url
+
+
+@pytest.mark.parametrize(
+    ("command", "endpoint", "row", "kind", "name"),
+    [
+        ("商店", "shop/shop/items", {"item_name": "黄白台式电脑"}, "家具", "黄白台式电脑"),
+        ("寄售", "shop/consignment/items", {"item_name": "竹子"}, "作物", "竹子"),
+        ("求购", "shop/wanted/items", {"item_name": "黄百合"}, "花卉", "黄百合"),
+        ("特色花卉", "featured-flowers", {"flower": "黄百合"}, "花卉", "黄百合"),
+        ("排行", "rankings", {"item_name": "三色锦鲤"}, "物种", "三色锦鲤"),
+    ],
+)
+async def test_starlight_catalog_types_use_exact_game_art(
+    service, starlight_fonts, command, endpoint, row, kind, name
+):
+    from base64 import b64decode
+
+    from nonebot_plugin_bugu.features.artwork import find_artwork, load_bundled_artwork
+    from nonebot_plugin_bugu.features.cards import render_cards
+    from nonebot_plugin_bugu.features.starlight.render import SOURCE, card_content
+
+    def site(req):
+        assert req.url.path == f"/api/{endpoint}"
+        return {"items": [{"id": "listing-1", "star_code": "A1B2C3D4", **row}]}
+
+    actions = service[0](site)
+    text = await commands.dispatch(actions, command, private=True)
+    card, copy = await commands.reply_messages(text, command, Config(), site=actions.client)
+    content = card_content(text, command, artwork_kinds=(kind,))
+    icon = find_artwork(name, (kind,))
+    assert icon and content.sections[0].icon_url == icon
+    expected = render_cards(
+        content,
+        fonts=starlight_fonts,
+        images=load_bundled_artwork([icon]),
+        source=SOURCE,
+        badge="星光小站",
+        hint="翻页加 页:数字",
+    )
+    assert b64decode(card[0].data["file"].removeprefix("base64://")) == expected[0]
+    assert "编号 listing-1" in copy.extract_plain_text()
+
+
+async def test_starlight_attached_list_cover(service, starlight_fonts):
+    from base64 import b64decode
+    from io import BytesIO
+
+    from PIL import Image
+
+    from nonebot_plugin_bugu.features.cards import render_cards
+    from nonebot_plugin_bugu.features.starlight.render import SOURCE, card_content
+
+    photo = BytesIO()
+    Image.new("RGB", (180, 90), (231, 163, 57)).save(photo, format="PNG")
+    requested = []
+
+    def site(req):
+        requested.append(req.url.path)
+        if req.url.path == "/uploads/blueprint.png":
+            return httpx.Response(
+                200, content=photo.getvalue(), headers={"Content-Type": "image/png"}
+            )
+        assert req.url.path == "/api/blueprints"
+        return {
+            "items": [{"id": "share-1", "title": "星球码头", "imageUrl": "/uploads/blueprint.png"}]
+        }
+
+    actions = service[0](site)
+    text = await commands.dispatch(actions, "蓝图", private=True)
+    card, copy = await commands.reply_messages(text, "蓝图", Config(), site=actions.client)
+    assert requested == ["/api/blueprints", "/uploads/blueprint.png"]
+    content = card_content(text, "星蓝图")
+    preview = content.sections[0].thumbnail_url
+    expected = render_cards(
+        content,
+        fonts=starlight_fonts,
+        images={preview: photo.getvalue()},
+        source=SOURCE,
+        badge="星光小站",
+        hint="翻页加 页:数字",
+    )
+    assert b64decode(card[0].data["file"].removeprefix("base64://")) == expected[0]
+    assert "/uploads/blueprint.png" not in copy.extract_plain_text()

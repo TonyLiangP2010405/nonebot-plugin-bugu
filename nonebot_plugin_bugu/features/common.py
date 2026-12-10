@@ -5,17 +5,29 @@ from __future__ import annotations
 import asyncio
 import math
 from dataclasses import dataclass
-from typing import Callable, List, Optional, Sequence, Tuple, Union
+from typing import Callable, List, Optional, Sequence, Tuple, TypeVar, Union
 
 import nonebot
+from nonebot.adapters.onebot.v11 import ActionFailed, Message, MessageSegment
 from nonebot.log import logger
 
 from ..api import BuguClient
 from ..config import Config
 from ..draw import DrawError
 from ..fonts import FontError, FontSet
+from .cards import CardContent, CardSection, render_cards
 
-Reply = Union[str, bytes]
+
+@dataclass(frozen=True)
+class IllustratedReply:
+    cards: tuple[bytes, ...]
+    fallback: str
+    copy_text: str = ""
+
+
+Reply = Union[str, bytes, IllustratedReply]
+RenderResult = TypeVar("RenderResult")
+TEXT_OPTION = "--文字"
 
 
 @dataclass
@@ -53,12 +65,34 @@ def usage(*lines: str) -> str:
     return "\n".join(out)
 
 
+def split_text_option(text: str) -> tuple[str, bool]:
+    text = text.strip()
+    parts = text.rsplit(maxsplit=1)
+    if parts and parts[-1] == TEXT_OPTION:
+        return (parts[0] if len(parts) == 2 else ""), True
+    return text, False
+
+
+async def send_reply(send, messages: tuple[Message, ...], fallback: str) -> None:
+    first, *following = messages
+    try:
+        await send(message=first)
+    except ActionFailed:
+        if first[0].type != "image":
+            raise
+        logger.warning("布谷工具箱图片被适配器拒收，改为纯文字")
+        await send(message=Message(MessageSegment.text(fallback)))
+        return
+    for message in following:
+        await send(message=message)
+
+
 async def render_card(
-    func: Callable[..., bytes],
+    func: Callable[..., RenderResult],
     *args,
     label: str = "卡片",
     **kwargs,
-) -> Optional[bytes]:
+) -> Optional[RenderResult]:
     """在线程里跑 Pillow 渲染；失败只记日志，返回 ``None`` 让调用方降级。"""
     try:
         return await asyncio.to_thread(func, *args, **kwargs)
@@ -68,6 +102,40 @@ async def render_card(
     except Exception:
         logger.opt(exception=True).error(f"{label}渲染异常")
         return None
+
+
+async def illustrated_reply(
+    env: ReplyEnv,
+    title: str,
+    rows: Sequence[CardSection],
+    fallback: str,
+    *,
+    subtitle: str = "",
+    copy_text: str = "",
+    hint: str = "",
+    preview_url: str = "",
+) -> Reply:
+    if not env.can_render:
+        return fallback
+    images = await env.client.get_images(
+        [
+            preview_url,
+            *(row.icon_url for row in rows),
+            *(row.thumbnail_url for row in rows),
+        ]
+    )
+    if not any(images.values()):
+        return fallback
+    cards = await render_card(
+        render_cards,
+        CardContent(title, subtitle, "", tuple(rows)),
+        fonts=env.fonts,
+        images=images,
+        preview=images.get(preview_url),
+        hint=hint,
+        label=title,
+    )
+    return IllustratedReply(cards, fallback, copy_text) if cards else fallback
 
 
 # ------------------------------------------------------------------ 分页

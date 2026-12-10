@@ -187,7 +187,7 @@ class CommunityActions:
 
     async def my_posts(self) -> str:
         items = await self.state.publications(self.account)
-        lines = [f"{item['channel']} · {item['id']}" for item in items[:20]]
+        lines = [f"{item['channel']} · 编号 {item['id']}" for item in items[:20]]
         return "\n".join(["星光小站 · 本机器人保存的发布记录", *(lines or ["暂无记录。"])])
 
     async def image_files(self, *, maximum: int = 1, required: bool = True) -> list:

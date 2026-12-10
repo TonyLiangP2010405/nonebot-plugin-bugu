@@ -5,10 +5,12 @@ from __future__ import annotations
 from typing import Dict, List, Sequence, Tuple
 
 from ...values import grade_rank, grade_text
+from ..cards import CardSection
 from ..common import (
     Reply,
     ReplyEnv,
     command_start,
+    illustrated_reply,
     page_footer,
     paginate,
     render_card,
@@ -301,6 +303,15 @@ def species_text(data: StarSeaData, species: Species, limit: int = 10) -> str:
     return "\n".join(lines)
 
 
+async def _species_reply(data: StarSeaData, species: Species, env: ReplyEnv) -> Reply:
+    fallback = species_text(data, species)
+    return await illustrated_reply(
+        env, species.label, [CardSection("", tuple(fallback.splitlines()[1:]), icon_url=species.icon)],
+        fallback, subtitle="星海图鉴",
+        copy_text="\n".join(usage(f"星海点位 {point.name}") for _, point in data.points_with_species(species.id)[:10]),
+    )
+
+
 def search_text(
     data: StarSeaData, hits: Sequence[PointHit], query: str, limit: int = 12
 ) -> str:
@@ -325,6 +336,32 @@ def search_text(
     lines.append("生物随星屿状态和刷新变化，命中点位代表可能出现。")
     lines.append(usage("星海点位 <点位名> 查看详情"))
     return "\n".join(lines)
+
+
+async def _point_search_reply(data: StarSeaData, hits: Sequence[PointHit], query: str, env: ReplyEnv) -> Reply:
+    limit = env.config.bugu_search_limit
+    shown = hits[:limit]
+    rows = []
+    for index, hit in enumerate(shown, 1):
+        summary = "命中 " + "、".join(hit.matched[:4]) if hit.matched else "点位名命中"
+        sample = None
+        if not hit.point.header:
+            sample = next((
+                species for species in data.species_of(hit.point)
+                if species.label in hit.matched and species.has_icon and species.icon
+            ), None)
+        if sample is not None:
+            summary += f" · 图示 {sample.label}"
+        rows.append(CardSection(
+            hit.point.name, (hit.map_name, summary), index,
+            icon_url=sample.icon if sample else "", thumbnail_url=hit.point.header,
+        ))
+    return await illustrated_reply(
+        env, f"星海搜索「{query}」", rows, search_text(data, hits, query, limit),
+        subtitle=f"命中 {len(hits)} 个点位" + (f" · 显示前 {limit} 个" if len(hits) > limit else ""),
+        copy_text="\n".join(usage(f"星海点位 {hit.point.name}") for hit in shown),
+        hint="命中点位是生物可能出现的地点",
+    )
 
 
 def not_found_text(query: str, suggestions: Sequence[str]) -> str:
@@ -378,11 +415,25 @@ async def _point_reply(data: StarSeaData, sea_map: SeaMap, point: SeaPoint, env:
 # ------------------------------------------------------------------ 命令
 
 
+async def _map_index_reply(data: StarSeaData, env: ReplyEnv) -> Reply:
+    rows = [
+        CardSection(
+            sea_map.display_name, (f"{sea_map.code} · {len(sea_map.points)} 个点位", sea_map.note),
+            thumbnail_url=sea_map.thumb or sea_map.image,
+        )
+        for sea_map in data.maps
+    ]
+    return await illustrated_reply(
+        env, "星海地图", rows, map_list_text(data),
+        copy_text="\n".join(usage(f"星海地图 {sea_map.code}") for sea_map in data.maps),
+    )
+
+
 async def _map_command(data: StarSeaData, arg: str, env: ReplyEnv) -> Reply:
     if not data.maps:
         return empty_text()
     if not arg:
-        return map_list_text(data)
+        return await _map_index_reply(data, env)
 
     maps = find_maps(data, arg)
     if not maps:
@@ -394,7 +445,7 @@ async def _map_command(data: StarSeaData, arg: str, env: ReplyEnv) -> Reply:
 
 async def _point_command(data: StarSeaData, arg: str, env: ReplyEnv) -> Reply:
     if not arg:
-        return map_list_text(data)
+        return await _map_index_reply(data, env)
 
     points = find_points(data, arg)
     exact = [item for item in points if item[1].name == arg.strip()]
@@ -432,7 +483,7 @@ async def _search_command(data: StarSeaData, arg: str, env: ReplyEnv) -> Reply:
 
     resolution = resolve_query(data, arg, limit=env.config.bugu_search_limit)
     if resolution.kind == "species" and resolution.species:
-        return species_text(data, resolution.species[0])
+        return await _species_reply(data, resolution.species[0], env)
     if resolution.kind == "point" and len(resolution.points) == 1:
         sea_map, point = resolution.points[0]
         return await _point_reply(data, sea_map, point, env)
@@ -440,7 +491,7 @@ async def _search_command(data: StarSeaData, arg: str, env: ReplyEnv) -> Reply:
     hits = search_points(data, arg)
     if not hits:
         return not_found_text(arg, resolution.suggestions)
-    return search_text(data, hits, arg, limit=env.config.bugu_search_limit)
+    return await _point_search_reply(data, hits, arg, env)
 
 
 async def _smart_with_data(data: StarSeaData, arg: str, env: ReplyEnv) -> Reply:
@@ -453,9 +504,9 @@ async def _smart_with_data(data: StarSeaData, arg: str, env: ReplyEnv) -> Reply:
         sea_map, point = resolution.points[0]
         return await _point_reply(data, sea_map, point, env)
     if resolution.kind == "species" and resolution.species:
-        return species_text(data, resolution.species[0])
+        return await _species_reply(data, resolution.species[0], env)
     if resolution.kind == "search" and resolution.hits:
-        return search_text(data, resolution.hits, arg, limit=env.config.bugu_search_limit)
+        return await _point_search_reply(data, resolution.hits, arg, env)
     return not_found_text(arg, resolution.suggestions)
 
 

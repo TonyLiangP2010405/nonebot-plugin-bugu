@@ -16,7 +16,15 @@ from nonebot.params import CommandArg
 from nonebot.permission import SUPERUSER
 
 from .api import BuguError
-from .features.common import Reply, ReplyEnv, command_start, render_card
+from .features.common import (
+    IllustratedReply,
+    Reply,
+    ReplyEnv,
+    command_start,
+    render_card,
+    send_reply,
+    split_text_option,
+)
 from .features.flowers import reply as flower_feature
 from .features.furniture import reply as furniture_feature
 from .features.neighbors import reply as neighbor_feature
@@ -68,11 +76,11 @@ class Cooldown:
 _cooldown = Cooldown()
 
 
-def _env() -> ReplyEnv:
+def _env(*, text_only: bool = False) -> ReplyEnv:
     config = get_config()
     client = get_client(config)
     fonts: Optional[FontSet] = None
-    if config.bugu_image_enabled:
+    if config.bugu_image_enabled and not text_only:
         try:
             fonts = get_fonts(config)
         except FontError as exc:
@@ -138,14 +146,14 @@ async def _run(
     matcher_name: str,
     cooldown: bool = True,
 ) -> None:
-    env = _env()
+    text, text_only = split_text_option(arg.extract_plain_text())
+    env = _env(text_only=text_only)
 
     if cooldown and env.config.bugu_cooldown_seconds:
         left = _cooldown.remaining(f"{event.get_user_id()}:{matcher_name}", env.config.bugu_cooldown_seconds)
         if left > 0:
             await matcher.finish(f"慢一点，{left:.0f} 秒后再试")
 
-    text = arg.extract_plain_text().strip()
     try:
         reply = await handler(text, env)
     except BuguError as exc:
@@ -155,6 +163,11 @@ async def _run(
         logger.opt(exception=True).error("布谷工具箱处理异常")
         await matcher.finish("出错了，稍后再试一下")
 
+    if isinstance(reply, IllustratedReply):
+        cards = Message([MessageSegment.image(png) for png in reply.cards])
+        messages = (cards, Message(MessageSegment.text(reply.copy_text))) if reply.copy_text else (cards,)
+        await send_reply(matcher.send, messages, reply.fallback)
+        await matcher.finish()
     await matcher.finish(_as_segment(reply))
 
 

@@ -90,3 +90,27 @@ class StarlightClient:
 
     async def data(self, path: str, **params) -> Any:
         return (await self.request("GET", path, params=params, public=True)).get("data")
+
+    async def get_preview(self, url: str) -> bytes | None:
+        """预览图只读星光小站自身的上传目录，可随时舍弃。"""
+        if not url.startswith(f"{STARLIGHT_ORIGIN}/uploads/"):
+            return None
+        try:
+            async with (
+                self._requests,
+                self.http.stream(
+                    "GET", url, headers={"Accept": "image/*"}, follow_redirects=False
+                ) as response,
+            ):
+                if not response.is_success or not response.headers.get(
+                    "content-type", ""
+                ).startswith("image/"):
+                    return None
+                result = bytearray()
+                async for chunk in response.aiter_bytes():
+                    if len(result) + len(chunk) > 4 * 1024 * 1024:
+                        return None
+                    result.extend(chunk)
+                return bytes(result)
+        except httpx.HTTPError:
+            return None

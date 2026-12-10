@@ -6,13 +6,14 @@
 
 from __future__ import annotations
 
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
 from .draw import (
     CREAM,
     DIM,
     FAINT,
     LINE,
+    SOURCE_TEXT,
     YELLOW,
     Draw,
     bold_text,
@@ -121,6 +122,12 @@ def render_help_card(
     *,
     fonts: Optional[FontSet] = None,
     width: int = 1280,
+    sections: Sequence[Dict] = SECTIONS,
+    split_at: int = 3,
+    title: str = "布谷工具箱 · 怎么用",
+    subtitle: str = "不用记名字：先翻目录，再挑；每条命令都能直接抄。",
+    source: str = SOURCE_TEXT,
+    hint: str = FOOTER_HINT,
 ) -> bytes:
     require_pillow()
     font_set = resolve_fontset(fonts)
@@ -138,8 +145,8 @@ def render_help_card(
     desc_font = font_set.get(15)
     probe = ImageDraw.Draw(Image.new("RGB", (10, 10)))
     heights = [0, 0]
-    for index, section in enumerate(SECTIONS):
-        col = 0 if index < 3 else 1
+    for index, section in enumerate(sections):
+        col = 0 if index < split_at else 1
         heights[col] += 56  # 标题
         for _command, desc in section["items"]:
             lines = wrap_text(probe, desc, desc_font, desc_w, max_lines=2)
@@ -155,10 +162,10 @@ def render_help_card(
 
     # ---- 头部
     title_font = font_set.get(42, True)
-    bold_text(draw, (pad, 34), "布谷工具箱 · 怎么用", title_font, font_set)
+    bold_text(draw, (pad, 34), title, title_font, font_set)
     draw.text(
         (pad, 96),
-        "不用记名字：先翻目录，再挑；每条命令都能直接抄。",
+        subtitle,
         font=font_set.get(18),
         fill=DIM,
     )
@@ -166,8 +173,8 @@ def render_help_card(
 
     # ---- 两栏
     cursors = [header_h, header_h]
-    for index, section in enumerate(SECTIONS):
-        col = 0 if index < 3 else 1
+    for index, section in enumerate(sections):
+        col = 0 if index < split_at else 1
         x = pad + col * (col_w + gap)
         y = cursors[col]
 
@@ -201,5 +208,6 @@ def render_help_card(
         width,
         fonts=font_set,
         pad=pad,
-        right_text=FOOTER_HINT,
+        left_text=source,
+        right_text=hint,
     )

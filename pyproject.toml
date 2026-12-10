@@ -1,6 +1,6 @@
 [project]
 name = "nonebot-plugin-bugu"
-version = "0.6.0"
+version = "0.6.1"
 description = "布谷工具箱（星布谷地小助手）：离线图鉴与星光小站在线社区"
 authors = [{ name = "TonyLiangP2010405" }]
 license = "MIT"

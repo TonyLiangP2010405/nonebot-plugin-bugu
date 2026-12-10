@@ -230,9 +230,11 @@ def row_text(channel: Channel, row: dict, *, details: bool = False, show_id: boo
         )
     elif channel.home == "star_blueprint":
         category = {v: k for k, v in BLUEPRINT_TYPES.items()}.get(plain(row.get("category")), "")
-        fields.extend((category, plain(row.get("blueprintCode"))))
+        code = plain(row.get("blueprintCode"))
+        fields.extend((category, f"蓝图码 {code}" if code else ""))
     elif channel.home == "invite":
-        fields.append(plain(row.get("code")) or "图片分享")
+        code = plain(row.get("code"))
+        fields.append(f"邀请码 {code}" if code else "图片分享")
     elif channel.home == "activity":
         fields.append(next((label for label, key in PHASES.items() if key == row.get("phase")), ""))
     elif channel.home == "planet_share":
@@ -301,6 +303,23 @@ def row_text(channel: Channel, row: dict, *, details: bool = False, show_id: boo
             url = safe_url(first(row, *keys), relative=True)
             if url:
                 lines.append(f"{label} {url}")
+    else:
+        # 频道列表已有站点封面。优先选缩略图，分享作品优先选渲染图。
+        image_url = safe_url(
+            first(
+                row,
+                "thumbnail_url",
+                "imageThumbUrl",
+                "render3d",
+                "render2d",
+                "imageUrl",
+                "image_url",
+                "originalUrl",
+            ),
+            relative=True,
+        )
+        if image_url.startswith(f"{STARLIGHT_ORIGIN}/uploads/"):
+            lines.append(f"配图 {image_url}")
     link = safe_url(first(row, "link", "url"))
     if link:
         lines.append(link)
@@ -462,14 +481,17 @@ async def habitats(client: StarlightClient, channel: Channel, page: int, query: 
             )
         ]
     start = (page - 1) * PAGE_SIZE
-    lines = [f"星光小站 · 小栖地 · 第 {page} 页", plain(data.get("notice"), 160)]
+    heading = f"星光小站 · 小栖地 · 第 {page} 页"
+    notice = plain(data.get("notice"), 160)
+    lines = ["\n".join(filter(None, (heading, notice)))]
     for plot in rows[start : start + PAGE_SIZE]:
-        caption = " · ".join(
-            filter(None, [title(plot), plain(plot.get("neighbor")), plain(plot.get("note"))])
-        )
-        lines.append(caption)
-        items = objects(plot.get("items")) or [plot]
-        for item in items[:12]:
+        items = objects(plot.get("items"))
+        if items:
+            caption = " · ".join(
+                filter(None, [title(plot), plain(plot.get("neighbor")), plain(plot.get("note"))])
+            )
+            lines.append(f"小栖地 · {caption}")
+        for item in (items or [plot])[:12]:
             shop = item.get("shop") or {}
             count = shop.get("count")
             stock = f" · 格连在售 {count} 条" if count else ""
@@ -482,11 +504,10 @@ async def habitats(client: StarlightClient, channel: Channel, page: int, query: 
                 else ""
             )
             lines.append(
-                "  "
-                + " · ".join(
+                " · ".join(
                     filter(
                         None,
-                        [f"{title(item)} ×{plain(item.get('quantity')) or '1'}", source, notes],
+                        [title(item), f"×{plain(item.get('quantity')) or '1'}", source, notes],
                     )
                 )
                 + stock
@@ -497,7 +518,7 @@ async def habitats(client: StarlightClient, channel: Channel, page: int, query: 
     if start >= len(rows):
         lines.append("没有找到小栖地或家具。")
     lines.append(STARLIGHT_ORIGIN + channel.path)
-    return "\n".join(filter(None, lines))
+    return "\n\n".join(filter(None, lines))
 
 
 async def rankings(

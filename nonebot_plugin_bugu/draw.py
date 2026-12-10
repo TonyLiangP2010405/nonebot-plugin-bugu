@@ -172,9 +172,15 @@ def wrap_text(
                 lines.append(rest)
                 rest = ""
                 break
-            cut = len(rest)
-            while cut > 1 and text_width(draw, rest[:cut], font) > max_width:
-                cut -= 1
+            # 长问答也要快速折行。前面已测得整段放不下，再二分最长可放下的前缀。
+            low, high = 1, len(rest) - 1
+            while low < high:
+                mid = (low + high + 1) // 2
+                if text_width(draw, rest[:mid], font) <= max_width:
+                    low = mid
+                else:
+                    high = mid - 1
+            cut = low
             break_at = max(rest.rfind(sep, 0, cut) for sep in ("：", "，", "、", "（")) + 1
             if 3 < break_at < cut:
                 cut = break_at

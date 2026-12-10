@@ -53,7 +53,7 @@ def _draw_entries(
     cursor_x = x
     cursor_y = y
     for entry in entries:
-        icon = open_image(images.get(entry.icon) if entry.icon else None, "词条图标")
+        icon = open_image(images.get(entry.icon) or images.get(entry.name), "词条图标")
         text_w = text_width(draw, entry.name, font)
         width = int(text_w + 26) + (radius * 2 + 10 if icon is not None else 0)
         if cursor_x > x and cursor_x + width > x + max_width:

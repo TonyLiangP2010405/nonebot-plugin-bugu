@@ -7,7 +7,17 @@ from difflib import get_close_matches
 from typing import Dict, List, Sequence, Set, Tuple
 
 from ...values import grade_text
-from ..common import Reply, ReplyEnv, page_footer, paginate, render_card, split_page, usage
+from ..cards import CardSection
+from ..common import (
+    Reply,
+    ReplyEnv,
+    illustrated_reply,
+    page_footer,
+    paginate,
+    render_card,
+    split_page,
+    usage,
+)
 from .data import Recipe, RecipeBook
 from .render import render_recipe_card, render_recipe_catalog
 from .search import (
@@ -221,6 +231,38 @@ def filter_text(book: RecipeBook, key: str, value: str, limit: int = 30) -> str:
     return "\n".join(lines)
 
 
+def _dish_row(recipe: Recipe) -> CardSection:
+    tags = " · ".join(filter(None, (
+        recipe.type, recipe.quality, recipe.kitchen.name if recipe.kitchen else "",
+    )))
+    return CardSection(f"#{recipe.number_text} {recipe.display_name}", (tags,), icon_url=recipe.dish)
+
+
+async def _search_list_reply(book: RecipeBook, hits: Sequence[RecipeHit], query: str, env: ReplyEnv) -> Reply:
+    limit = env.config.bugu_search_limit
+    fallback = list_text(book, hits, query, limit=limit)
+    rows = []
+    recipes = []
+    parsed = parse_query(book, query)
+    by_ingredient, rest = split_sections(hits, query)
+    if len(parsed.keywords) == 1 and by_ingredient and rest:
+        groups = ((f"可用「{parsed.keywords[0]}」烹饪", by_ingredient), (f"名称里有「{parsed.keywords[0]}」", rest))
+    else:
+        groups = (("", hits),)
+    for label, group in groups:
+        if label:
+            rows.append(CardSection(label))
+        for hit in group[:limit]:
+            recipes.append(hit.recipe)
+            rows.append(_dish_row(hit.recipe))
+    return await illustrated_reply(
+        env, "菜谱搜索", rows, fallback,
+        subtitle=f"{query} · 命中 {len(hits)} 道" + (f" · 显示 {len(recipes)} 道" if len(hits) > len(recipes) else ""),
+        copy_text="\n".join(f"#{recipe.number_text} {recipe.display_name}" for recipe in recipes),
+        hint=usage("菜谱 <名称或编号>"),
+    )
+
+
 # ------------------------------------------------------------------ 出图
 
 
@@ -273,7 +315,14 @@ async def reply_recipes(arg: str, env: ReplyEnv) -> Reply:
     parsed = parse_query(book, arg)
     if parsed.filters and not parsed.keywords:
         key, value = next(iter(parsed.filters.items()))
-        return filter_text(book, key, next(iter(value)))
+        chosen = next(iter(value))
+        recipes = list_by_filter(book, key, chosen)
+        return await illustrated_reply(
+            env, "菜谱分类", [_dish_row(recipe) for recipe in recipes[:30]],
+            filter_text(book, key, chosen), subtitle=f"{chosen} · 共 {len(recipes)} 道",
+            copy_text="\n".join(f"#{recipe.number_text} {recipe.display_name}" for recipe in recipes[:30]),
+            hint=usage("菜谱 <名称或编号>"),
+        )
 
     hits, _ = search(book, arg)
     if len(hits) == 1:
@@ -285,7 +334,7 @@ async def reply_recipes(arg: str, env: ReplyEnv) -> Reply:
             lines.append("是不是在找：" + "、".join(suggestions))
         lines.append(usage("菜谱 列表 简单 翻翻目录"))
         return "\n".join(lines)
-    return list_text(book, hits, arg, limit=env.config.bugu_search_limit)
+    return await _search_list_reply(book, hits, arg, env)
 
 
 async def reply_search(arg: str, env: ReplyEnv) -> Reply:
@@ -309,7 +358,7 @@ async def reply_search(arg: str, env: ReplyEnv) -> Reply:
             lines.append("是不是在找：" + "、".join(suggestions))
         lines.append("可以按食材查（苹果 / 海鲜），或者按类型翻目录（菜谱 列表 简单）。")
         return "\n".join(lines)
-    return list_text(book, hits, arg, limit=env.config.bugu_search_limit)
+    return await _search_list_reply(book, hits, arg, env)
 
 
 def sections_for_query(book: RecipeBook, query: str) -> Tuple[List[Recipe], Dict[str, Set[str]]]:

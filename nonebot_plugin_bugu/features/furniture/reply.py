@@ -6,7 +6,17 @@ import random
 from difflib import get_close_matches
 from typing import List, Sequence
 
-from ..common import Reply, ReplyEnv, page_footer, paginate, render_card, split_page, usage
+from ..cards import CardSection
+from ..common import (
+    Reply,
+    ReplyEnv,
+    illustrated_reply,
+    page_footer,
+    paginate,
+    render_card,
+    split_page,
+    usage,
+)
 from .data import Furniture, FurnitureBook
 from .render import render_furniture_card, render_furniture_catalog
 from .search import search
@@ -139,6 +149,21 @@ async def catalog_reply(book: FurnitureBook, spec: str, page: int, env: ReplyEnv
     return png if png is not None else catalog_text(book, spec, page)
 
 
+async def _search_list_reply(book: FurnitureBook, items: Sequence[Furniture], query: str, env: ReplyEnv) -> Reply:
+    limit = env.config.bugu_search_limit
+    shown = items[:limit]
+    rows = []
+    for item in shown:
+        name, _, tags = _hit_line(item).partition(" · ")
+        rows.append(CardSection(name, (tags,), icon_url=item.icon))
+    return await illustrated_reply(
+        env, "家具搜索", rows, list_text(book, items, query, limit=limit),
+        subtitle=f"{query} · 命中 {len(items)} 件" + (f" · 显示前 {limit} 件" if len(items) > limit else ""),
+        copy_text="\n".join(f"#{item.number_text} {item.name}" for item in shown),
+        hint=usage("家具 <名称或编号>"),
+    )
+
+
 async def reply_furniture(arg: str, env: ReplyEnv) -> Reply:
     book = await env.client.get_furniture()
     arg = (arg or "").strip()
@@ -165,7 +190,7 @@ async def reply_furniture(arg: str, env: ReplyEnv) -> Reply:
     hits = search(book, arg)
     if len(hits) == 1:
         return await _furniture_reply(book, hits[0], env)
-    return list_text(book, hits, arg, limit=env.config.bugu_search_limit)
+    return await _search_list_reply(book, hits, arg, env)
 
 
 async def reply_search(arg: str, env: ReplyEnv) -> Reply:
@@ -180,4 +205,4 @@ async def reply_search(arg: str, env: ReplyEnv) -> Reply:
     hits = search(book, arg)
     if len(hits) == 1:
         return await _furniture_reply(book, hits[0], env)
-    return list_text(book, hits, arg, limit=env.config.bugu_search_limit)
+    return await _search_list_reply(book, hits, arg, env)

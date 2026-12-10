@@ -61,7 +61,7 @@ class Subscriptions:
                     (
                         "星光小站 · 最近通知",
                         *(
-                            f"{'已读' if row.get('isRead') else '未读'} · {plain(row.get('id'))}\n{notification_text(row)}"
+                            f"{'已读' if row.get('isRead') else '未读'} · 编号 {plain(row.get('id'))}\n{notification_text(row)}"
                             for row in rows[:6]
                         ),
                     )
